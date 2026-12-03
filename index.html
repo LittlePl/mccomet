@@ -1,1276 +1,470 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!-- 由 src/build.mjs 生成，请改 src/ 下的文件后重新构建 -->
+<!doctype html>
+<html lang="zh-CN" class="no-js">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comet 陆上彗星 - 我的世界群组服务器官网</title>
-    <link rel="icon" href="assets/images/logo.png" type="image/png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    <link rel="stylesheet" type="text/css" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comet 陆上彗星 — Java 与基岩同服的 Minecraft 生存服</title>
+<meta name="description" content="陆上彗星是一个公益、无充值的 Minecraft 生存服。Java 与基岩同服，四周目公测中。服务器地址加群获取。">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" type="image/x-icon" href="favicon.ico?v=mx60gyb1" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png?v=mx60gyb1" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=mx60gyb1">
+<script>
+  /* 在首帧之前把配色定下来，否则深色用户会看到一闪的白 */
+  (function () {
+    try {
+      var p = localStorage.getItem("comet-theme") || "system";
+      document.documentElement.setAttribute("data-theme-pref", p);
+      if (p !== "system") document.documentElement.setAttribute("data-theme", p);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="assets/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* 站内跳转的落地页：在首帧之前挂上淡入类，否则会先白一下再淡入。
+     标记由 app.js 在离开上一页时写入；原生 view-transition 的浏览器用不到。 */
+  (function () {
+    try {
+      if (sessionStorage.getItem("comet-nav-fade") !== "1") return;
+      sessionStorage.removeItem("comet-nav-fade");
+      document.documentElement.classList.add("is-page-entering");
+    } catch (e) {}
+  })();
+  /* 跨文档过渡的开关必须随 HTML 一起来：写在外部 CSS 里，Chrome 会在
+     落地页样式还没到位时就拍快照，等于没开。规则本身只有一行。 */
+  window.addEventListener("pagereveal", function (e) {
+    if (e.viewTransition) document.documentElement.classList.add("is-vt");
+  });
+</script>
 <style>
-    .gallery {
-        background: var(--dark);
-        position: relative;
-    }
-
-    .gallery::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(180deg, var(--dark) 0%, rgba(39, 100, 255, 0.5) 50%, var(--dark) 100%);
-        z-index: 1;
-    }
-
-    .gallery-container {
-        position: relative;
-        max-width: 1000px;
-        margin: 0 auto;
-        overflow: hidden;
-        border: 3px solid rgba(0, 151, 245, 0.3);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-xl);
-        z-index: 1;
-        transition: all var(--transition-normal) ease;
-        transform-style: preserve-3d;
-        transform: perspective(1000px) rotateX(0deg);
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px);
-    }
-
-    .gallery-container:hover {
-        box-shadow: 10px 15px 60px var(--primary-light);
-        border-color: var(--primary-light);
-    }
-
-    .gallery-slider {
-        display: flex;
-        transition: transform 0.5s ease-in-out;
-    }
-
-    .gallery-slide {
-        min-width: 100%;
-        position: relative;
-    }
-
-    .gallery-slide img {
-        width: 100%;
-        height: 550px;
-        object-fit: cover;
-        display: block;
-    }
-
-    .gallery-controls {
-        position: absolute;
-        top: 50%;
-        left: 0;
-        right: 0;
-        transform: translateY(-50%);
-        display: flex;
-        justify-content: space-between;
-        padding: 0 20px;
-        z-index: 10;
-    }
-
-    .gallery-btn {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.5);
-        color: white;
-        border: none;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-        font-size: 1.2rem;
-    }
-
-    .gallery-btn:hover {
-        background: rgba(0, 0, 0, 0.8);
-        transform: scale(1.1);
-    }
-
-    .gallery-indicators {
-        position: absolute;
-        bottom: 20px;
-        left: 0;
-        right: 0;
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        z-index: 10;
-    }
-
-    .subserver-bg {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: url('https://cdn.ipfsscan.io/weibo/large/008EsglKly1ib5lqr9atqj31410u010i.jpg');
-        background-size: cover;
-        background-position: center;
-        transition: transform 0.3s ease, filter 0.3s ease;
-        z-index: 0;
-    }
-
-    .subserver-bg.zoomed {
-        transform: scale(1.03);
-        filter: brightness(0.75);
-    }
-
-    @media (max-width: 576px) {
-        .join-us {
-            padding: 75px 0;
-        }
-    }
+  @view-transition {
+    navigation: auto;
+  }
 </style>
-<body>
-    <div class="loader" id="siteLoader">
-        <div class="minecraft-loader">
-            <div class="minecraft-loader-block"></div>
-            <div class="minecraft-loader-block"></div>
-            <div class="minecraft-loader-block"></div>
-            <div class="minecraft-loader-block"></div>
+<link rel="stylesheet" href="assets/css/tokens.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/base.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/components.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/home.css?v=mx60gyb1">
+</head>
+<body data-since="2022-02-16">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="index.html" aria-label="陆上彗星 首页">
+      <img class="brand-mark" src="assets/img/logo.png?v=mx60gyb1" alt="" width="26" height="26" decoding="async">
+      <!-- 品牌字标（COMET），颜色见 tokens.css 的 --wm-* 变量；改图请改这个文件 -->
+<svg class="brand-word" viewBox="0 0 1024 251" aria-hidden="true" focusable="false"><defs><linearGradient id="wm-grad-nav" gradientUnits="userSpaceOnUse" x1="884.3" y1="106.5" x2="941" y2="95.1"><stop offset="0" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top-3)"/><stop offset="1" stop-color="var(--wm-top-3)"/></linearGradient></defs><path fill="var(--wm-shadow)" d="M100.5 41.1h101.2l4.1-22.1 9.5 27.9-3.9 21.8h-26.1l-.3-.9h-46.1l.4.9h-26.1l-25 108.1h-20.4zm174.4 41.7l5.9-41.7h50.6l-3.1 27.6h-40.1l-5.5 41zm237.3 1.4h-1.1l.6-43.1.7 27.6zm-1.8 45.1h53.1l-.8 26.2h-51.5zm51.1-60.6l.8-27.6.6 43.1h-1.2zm50.9 42.4h-49.2l-.3-26.9h51.8l6 142.4.9.1-2.6 24.2h-.9v.1h-.1zm80.2 20.6l.2-.8-1.6-19.3-.2.9-3.5-43.8-.1-.4.1-.3-.3-3.8 3.7-23.2 1 .1 3.8 44.5-.1.8 1.8 18.7 10.4 121.5-.5 2.4 1 .2-4.9 21.7h-.9v.1h-.1zm60-2.4h53l-8.1 26.2h-42zm-10.1-88.2h101.2l-8.8 27.6h-89.2zm-131.4-41.1l1.8 41.1h-3.3l-.6-13zm300.5 68.7v-.1h-.2l-.7-.3 12.1-27.2 39.6 185.5-13.6 24.4zm98.3 0h-29.8l-6.7-27.6h50.6zm-59.9 182.2h-1l-.1.1h-.1l12.3-22 .8.4zm-494.1.1v-.1h-1l-2.6-24.2 1-.1 6-142.4h51.8l-.4 26.9h-49.1zm-84.3 0h-.1v-.1h-1l-4.8-21.7.9-.2-.5-2.4 17.8-207.6.1.9 1.6-17.7 4 26.3-1.5 17.6.2.8zm-204-21.6l.9-.4 10.6 22h-.1v-.1h-1zm-.2-2.8l9.2-49.8 11.2 25.3-8.7 48.9z"/><path fill="var(--wm-gray)" d="M125.8 41.1h50.6l10.5 27.6h-49.2zm79.8-20.8l3.8-20.3 9.2 28.1-3.5 20.1zm69.1 63.9l3.1-21.8 7.6 27.2-2.9 21.5zm109.1-63.9l1.7-20.3 4.3 28.1-1.6 20.1zm79-20.3l2.1 28.1-.5 13h-3.3zm147.6 41.1h-.8l-.6-13 2.1-28.1.9 20.3zm73.7-13l4.3-28.1 3.5 41.1-4.4 27.6zm8.6 105l-1.8-22 4.7-26.9 1.9 22.3zm117.6-64.4h-49.1l6.6-27.6h50.6zm101.3 0h-49.1l-7.2-40.6 9.3-28.1 7.6 41.1h50.6zm73.7 0h-5.2l-6.7-27.6h25.3z"/><path fill="var(--wm-face)" d="M67.8 176.8h108.8l-9.2 49.8h-167.4l13.4-49.8v-.1l36.5-135.6.1-.1 11-41h148.4l-7.7 41.1h-101.2zm298.3 49.8h-167.3l8.4-49.8v-.1l23-135.6v-.1l7-41h148.3zm-34.7-185.5h-50.6l-6.1 43.1.7 2.3-12.7 89.3h10.9v.4l-.1.5h.1v.1h42.4zm81.9-41.1h49.5l-1.7 41.1h3.3 47.3v.2l-.6 42.9h-51.8l-6 142.4v1h-55.5l-.2-.9h-.1v-.1zm284.2 106.5l-1.9-22.3-3.7-43.2-3.5-41h148.4l6.9 41.1h-101.2l4.9 43.1h.1 51.7l6.4 45.1h-53l5.3 47.5h108.8l8.5 49.8h-167.4zm-21.1 120.1v.1h-.1l-.1.9h-55.5v-1l-6-142.4h-51.8l.6 45.1h-53.1l.7-45.1h51.8l-.6-43.1h50.6l-1.8-41.1h49.5zm246.4-185.5h-50.6l-7.6-41.1h148.3l11.1 41.1h-50.6l44.7 185.5h-55.7z"/><path fill="var(--wm-face-3)" d="M1.7 229h166.8l10.6 22h-162zm207.8 22l-9.7-22h166.8l5 22zm188-24.4h55.8l2.6 24.4h-54zm223.2 0h55.7l-4.4 24.4h-54zm253.5 2.4l-9.8 22h-162l4.9-22zm128.6 22h-54l12.3-22h55.6z"/><path fill="var(--wm-face-2)" d="M0 226.6h167.4l1.5 3.1h-166.7zm198.8 0h167.3l.7 3.1h-166.7zm198.7 0h55.8l.3 3.1h-55.5zm223.2 0h55.7l-.5 3.1h-55.6zm253.1 3.1h-166.7l.7-3.1h167.4zm88.6-3.1h55.7l-1.9 3.1h-55.6z"/><path fill="var(--wm-top-2)" d="M65.6 0h143.8l-3.8 20.3h-25l-4.2 20.8h-50.6l4.8-20.8h-25l-5.1 20.8h-45.8zm209.1 84.2h-25.9l3.4-21.8h25.6zm109.1-63.9h-25l-.2 1.3-1.9 19.5h-19l-.1 1.3h-6.3l2.5-22.1h-50.1l-2.9 20.8h-25.3l3.2-20.8h-20.3l3.4-20.3h143.7zm77.3 20.8h-25.3l1.1-20.8h-20.3l1.4-20.3h44.8zm24.7 21.3h-25.6l.9-21.3h25.3zm151.2-42.1h-20.3l-.9-20.3h44.8l2.9 41.1h-25.3zm4.8 86.2h26.2l1.6 22.8h-26.5zm81.9 0h-21.2l-2-22.3h21zm41.5-86.2h-25l2.3 20.8h-45.8l-3.6-41.1h143.7l3.4 20.3h-25l3.2 20.8h-50.6zm178.2 0h-25l4.4 20.8h-45.9l-7.7-41.1h143.7l5.5 20.3h-25l5.3 20.8h-25.3l5.1 21.3h-25.6zm14.5 63.9h25.9l5.4 22.3h-26.2z"/><path fill="url(#wm-grad-nav)" d="M864.6 0h6.2l7.7 41.1h-6.3zm58.2 41.1h6.3l40.2 185.5h-6.9z"/><path fill="var(--wm-top-3)" d="M50.3 39.8h6.3l-49.6 186.8h-7zm183.6-20.8h6.3l-34.5 207.6h-6.9zm97.5 22.1h6.3l-14.9 135.7h-6.8zm80.6-22.1h6.3l-13.8 207.6h-7zm99.1 65.2h6.4l-.4 45.1h-6.7zm51.2-43.1h6.3l.7 43.1h-6.4zm49.6-22.1h6.3l1 22.1h-6.3zm2.8 65.2h6.5l6.4 142.4h-6.9zm82.7 20.9h6.6l10.8 121.5h-7zm-5.6-65.3h6.3l4.1 45.8h-6.5z"/><path fill="var(--wm-top)" d="M61 0h6.2l-10.9 41.1h-6.4zm176.2 0h6.2l-3.4 20.3h-6.3zm176.1 0h6.2l-1.3 20.3h-6.3zm197.8 0h6.2l1 20.3h-6.3zm77.3 0h6.2l3.7 41.1h-6.4zm7.2 84.2h6.5l2 22.3h-6.6z"/></svg>
+
+    </a>
+
+    <ul class="nav-links">
+            <li><a href="team.html">玩家团体</a></li>
+      <li><a href="timeline.html">时间线</a></li>
+      <li><a href="donate.html">赞助支持</a></li>
+      <li><a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a></li>
+    </ul>
+
+    <div class="nav-end">
+      <div class="theme-switch">
+        <button class="theme-btn" type="button" aria-label="配色：跟随系统" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu" data-theme-btn>
+          <span class="theme-ico" aria-hidden="true">
+            <svg class="theme-ico-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" stroke-linecap="round"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
+            <svg class="theme-ico-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+            <svg class="theme-ico-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"/></svg>
+          </span>
+        </button>
+        <div class="theme-menu" id="theme-menu" role="group" aria-label="配色方案" hidden>
+          <button type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+          <button type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
         </div>
+      </div>
+      <a class="btn btn--sm btn--dark" href="404.html">加入服务器</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-sheet">
+        菜单
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-sheet" id="nav-sheet" hidden>
+        <a href="team.html">玩家团体</a>
+    <a href="timeline.html">时间线</a>
+    <a href="donate.html">赞助支持</a>
+    <a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a>
+    <div class="sheet-theme" role="group" aria-label="配色方案">
+      <span>配色</span>
+      <button type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero hero--video is-video-on" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true" data-video-bg>
+      <div class="hero-bg-layer hero-bg-light"></div>
+      <div class="hero-bg-layer hero-bg-dark"></div>
+      <div class="hero-media" data-hero-media>
+        <iframe
+          class="hero-video"
+          data-hero-video
+          data-loop-after="65"
+          src="https://player.bilibili.com/player.html?bvid=BV1Qr9xBZEH3&amp;page=1&amp;autoplay=1&amp;muted=1&amp;danmaku=0&amp;high_quality=1&amp;as_wide=1"
+          title="B 站宣传片背景"
+          allow="autoplay; encrypted-media"
+          tabindex="-1"
+          inert
+          scrolling="no"
+          frameborder="0"></iframe>
+        <div class="hero-shade"></div>
+      </div>
     </div>
 
-    <div class="bg-decoration deco-1"></div>
-    <div class="bg-decoration deco-2"></div>
-    <div class="bg-decoration deco-3"></div>
-    <div class="bg-decoration deco-4"></div>
-    <div class="bg-decoration deco-diamond"></div>
-    <div class="bg-decoration deco-gold"></div>
-    <div class="bg-decoration deco-redstone"></div>
-    <div class="minecraft-bg"></div>
-    
-    <div class="falling-blocks" id="fallingBlocks"></div>
-    
-    <header id="header">
-        <div class="container">
-            <nav class="navbar">
-                <a href="#" class="logo">
-                    <img src="assets/images/server-logo.png" alt="服务器 Logo">
-                    <div class="logo-text">陆上<span>彗星</span></div>
-                </a>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="#home">首页</a></li>
-                    <li><a href="./team.html">玩家团体</a></li>
-                    <li><a href="./timeline.html">时间线</a></li>
-                    <li><a href="./donate.html">赞助支持</a></li>
-                    <li><a href="https://doc.mccomet.top/" target="_blank">文档站</a></li>
-                    <li><a href="#join-us">加入服务器</a></li>
-                </ul>
-                <div class="mobile-toggle" id="mobileToggle">
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                </div>
-            </nav>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="badge"><span class="dot" aria-hidden="true"></span>四周目公测中</p>
+
+        <h1 class="hero-title" id="hero-title">雪原深处<br><span class="accent">冰河纪元</span></h1>
+
+        <p class="t-lead hero-lede">你出生在一座废弃机场的跑道上，雪原一直铺到视平线。寒冷会一点点冻住你——皮革装备和够亮的光源，才能把体温拉回来。手机和电脑，看到的是同一片雪原。</p>
+
+        <div class="hero-actions">
+          <a class="btn btn--lg btn--dark" href="#start">
+            开始游玩
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn--lg btn--ghost" href="404.html">看看玩法</a>
+          <button class="hero-video-toggle" type="button" data-video-toggle>关闭视频</button>
         </div>
-    </header>
-    
-    <section id="home" class="hero">
-        <div class="container hero-content">
-        <div class="hero-badge">
-            <div class="status-dot"></div>
-            <span>正在获取服务器状态...</span>
-        </div>
-            <h1 class="hero-title">Comet <span>陆上彗星</span></h1>
-            <p class="hero-subtitle">我的世界国际基岩版服务器<br><font color="#00DFFF"><strong>生存服三周目现已开放</strong></font> - 利用求生的智慧，与其他玩家一同逃出困境、搜寻物资，最终踏入生存之道</p>
-            <div class="btn-group hero-buttons">
-                <a href="#join-us" class="btn btn-primary">
-                    <i class="fas fa-rocket"></i>立即加入
-                </a>
-                <a href="https://doc.mccomet.top" target="_blank"  class="btn btn-secondary">
-                    <i class="fas fa-file"></i>服务器文档站
-                </a>
-            </div>
-        </div>
-    </section>
 
-    <section id="announcement" class="announcement">
-        <div class="container announcement-container">
-            <h2 class="announcement-title"><i class="fas fa-bullhorn"></i>服务器重要公告</h2>
-            <div class="announcement-content glass-card">
-                <p class="announcement-text" style="margin-bottom: 1em; font-size: 1.5rem; font-weight: bold;">服务器转型通知</p>
-                <p class="announcement-text">近期我服发生了连续崩服事件，具体表现为服务器有玩家上线几分钟即会导致崩服，疑似不兼容插件导致。</p>
-                <p class="announcement-text">最近服务器为更换周目，同时追求稳定，搭建了目前插件加载器（LL3）支持的最新版本1.26.20的测试服，结果在尝试重新搭建多次服务器，并多次测试不同插件后，服务器仍然出现崩溃现象，这让我们非常无力。</p>
-                <p class="announcement-text">纵观基岩服社区，现在发展形势也不容乐观。插件加载器受麻将独特的规定，无法及时适配新版本；社区中堪称唯一的版本互通插件也在后来开始收费，在基岩版版本限制比较严格且资源有限的情况下，服务器的发展前景持续受阻。</p>
-                <p class="announcement-text">相比于基岩，Java服务器生态更加开放，插件生态更老牌更丰富，对双端版本要求极低，升级方便，性能释放更佳，且现在基岩互通的技术也非常成熟了，无论是对服主还是对玩家，转型都是极为理想的解决方案，这让我们看到了新的希望。</p>
-                <p class="announcement-text">为了服务器的更持久发展，和最大化保留服务器现有玩家体系，我和🐮决定在不久的将来，将服务器转型为Java基岩互通插件服。目前我、🐮与无情兰剑已初步搭建出一个Java原版插件互通服，版本为目前最新的26.2版本，支持Java版1.10-26.2和基岩版主流版本加入游戏，且无需客户端安装任何模组就可加入。目前服务器仍在初步研究阶段，基础环境已搭建完成。目前正在致力于还原现有基岩服的全部功能，同时尝试加入更多Java端特色功能，如多世界、地皮、可额外加入唱片等。</p>
-                <p class="announcement-text">由于项目对我们来说较新颖，我们正在限量招募内测成员。您可以加入QQ群：1012159294，参与超前内测。在测试服正式上线之前，我们会一直为现有基岩服周目提供稳定性支持。</p>
-                <p class="announcement-date">2026年8月1日<br>Yanda</p>
-            </div>
-        </div>
-    </section>
-    
-    <div class="minecraft-divider-accent"></div>
-    
-    <section id="server-status" class="section server-status">
-        <div class="container">
-            <h2 class="section-title">实时<span>服务器状态</span></h2>
-            <div class="section-title-bg">STATUS</div>
-            <p class="section-subtitle">获取最新的服务器运行信息，随时了解服务器状态和玩家数量</p>
-            
-            <div class="server-indicator" id="serverIndicator">
-                <div class="indicator-dot"></div>
-                <div class="indicator-text">服务器运行中</div>
-            </div>
-            
-            <div class="status-card glass-card floating">
-                <div class="status-header">
-                    <div class="status-icon">
-                        <i class="fas fa-server"></i>
-                    </div>
-                    <h3 class="status-title">服务器状态监控</h3>
-                </div>
-                
-                <div class="status-info">
-                    <div class="status-item">
-                        <div class="status-label">在线玩家</div>
-                        <div class="status-value" id="online-players">0</div>
-                    </div>
-                    
-                    <div class="status-item">
-                        <div class="status-label">最大容量</div>
-                        <div class="status-value" id="max-players">0</div>
-                    </div>
-                    
-                    <div class="status-item">
-                        <div class="status-label">游戏版本</div>
-                        <div class="status-value" id="game-version">-</div>
-                    </div>
-                </div>
-                
-                <div class="status-motd" id="server-motd">此处显示服务器的 Motd</div>
-            </div>
-        </div>
-    </section>
+        <p class="hero-note">※ 可能需要 Xbox 或正版账号登录，细节以文档站为准；视频是二周目拍的，四周目还在剪。</p>
 
-    <section id="gallery" class="section gallery">
-        <div class="container">
-            <h2 class="section-title">服务器<span>风采</span></h2>
-            <div class="section-title-bg">GALLERY</div>
-            <p class="section-subtitle">探索我们服务器中的精彩瞬间！注意：我们会在 Java 版 MC 中拍摄光影图片，背景均取自服务器存档，仅供创意展示，请以实际情况为准。</p>
-            <p class="section-subtitle"></p>
-            
-            <div class="gallery-container">
-                <div class="gallery-slider" id="gallerySlider">
-                    <div class="gallery-slide active">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3m94zyj31hc0u04qq.jpg" alt="只因2023">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3lausnj31hc0u0e81.jpg" alt="服务器一周年截图">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1saghbihj31hc0u0hdt.jpg" alt="Baiyang">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3jxmd2j31hc0u0u0x.jpg" alt="生存服务器一周目出生点环境">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3kngjhj31hc0u01kx.jpg" alt="生存服务器一周目kongtouの空中花园 局部">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3nanajj31hc0u01ky.jpg" alt="生存服务器一周目玩家家园风景">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1saff07yj31hc0u0npd.jpg" alt="生存服务器一周目玩家家园风景">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3o7txoj31hc0u01ky.jpg" alt="生存服务器一周目玩家家园风景">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1s3iuf11j31z4140e81.jpg" alt="活动 Special Week 4">
-                    </div>
-                    <div class="gallery-slide ">
-                        <img src="https://cdn.ipfsscan.io/weibo/large/008EsglKly1ic1sahndbnj31z4140b2a.jpg" alt="生存服务器二周目出生点环境">
-                    </div>
-                </div>
-                
-                <div class="gallery-controls">
-                    <button class="gallery-btn prev" id="prevBtn">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <button class="gallery-btn next" id="nextBtn">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
-            
-                <div class="gallery-indicators" id="galleryIndicators">
-                    <button class="indicator active" data-index="0"></button>
-                    <button class="indicator " data-index="1"></button>
-                    <button class="indicator " data-index="2"></button>
-                    <button class="indicator " data-index="3"></button>
-                    <button class="indicator " data-index="4"></button>
-                    <button class="indicator " data-index="5"></button>
-                    <button class="indicator " data-index="6"></button>
-                    <button class="indicator " data-index="7"></button>
-                    <button class="indicator " data-index="8"></button>
-                    <button class="indicator " data-index="9"></button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="minecraft-divider"></div>
-    
-    <section id="features" class="section features">
-        <div class="container">
-            <h2 class="section-title">服务器<span>特色</span></h2>
-            <div class="section-title-bg">SPECIAL</div>
-            <p class="section-subtitle">我们提供独特的游戏体验，让你的冒险更加精彩</p>
-            
-            <div class="features-grid">
-                <div class="feature-card glass-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="fas fa-building-shield feature-icon"></i>
-                    </div>
-                    <h3 class="feature-title">特殊出生点</h3>
-                    <p>首次加入服务器的玩家，将出生在<font color="#00DFFF"><strong>深黑古城</strong></font>。这一设定既能有效筛选恶意玩家，也让开局充满挑战性。<br>服务器在每周目换档前，都会开启一次投票活动。而一件令绝大多数新玩家意外的是 ——这个极具特色的出生点，正是由玩家们投票选出的。</p>
-                </div>
-                
-                <div class="feature-card glass-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="fas fa-wrench feature-icon"></i>
-                    </div>
-                    <h3 class="feature-title">功能与原版特性健全</h3>
-                    <p>服务器配备众多有助于玩家生存的功能：玩家传送、支持Xbox成就、领地系统、领地飞行、移动光源、自动钓鱼等等。同时服务器使用 BDS 与 LeviLamina 插件加载器，在支持所有原生特性的同时提供良好游戏体验，且手机电脑都能加入。</p>
-                </div>
-                
-                <div class="feature-card glass-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="fas fa-dollar-sign feature-icon"></i>
-                    </div>
-                    <h3 class="feature-title">经济系统与商店</h3>
-                    <p>服务器采用金币作为主要货币，可通过回收物品获得金币。玩家之间可自由交易，玩家可花费一定经济创建自己的店铺，或者去逛别人的店铺，看看有什么物美价廉，或是蕴含了玩家满满劳动成果的上品好货。禁止一切RMT（真实货币交易）行为。</p>
-                </div>
-
-                <div class="feature-card glass-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="fas fa-users feature-icon"></i>
-                    </div>
-                    <h3 class="feature-title">联盟系统</h3>
-                    <p>玩家之间可组建联盟，联盟成员可享受公会锚点、公会存款、团队免伤等一系列福利。联盟名称会显示在你的头顶和聊天栏中，且所有玩家都可见。与之一起的还有联盟等级，高等级尽显联盟逼格，想要升级的话，就需要你和其他盟友一起做贡献，比如搭方块、保持在线等。</p>
-                </div>
-
-                <div class="feature-card glass-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="fas fa-dove feature-icon"></i>
-                    </div>
-                    <h3 class="feature-title">开放自由</h3>
-                    <p>这是一个自由的世界。服务器开放抄家、PVP等游戏内冲突事件，在这里没有条条框框的限制，无论是交友服、休闲服、国战服，还是群内日常吹水，服务器怎么玩，由玩家说的算。只要是不干扰服务器公平性的行为我们均不过问。若您不想让自己的资产被掠夺，您还可以花费一些服务器经济创建领地。</p>
-                </div>
-                
-                <div class="feature-card glass-card">
-                    <div class="feature-icon-wrapper">
-                        <i class="fas fa-compact-disc feature-icon"></i>
-                    </div>
-                    <h3 class="feature-title">特色资源包</h3>
-                    <p>服务器配备背景音乐包，玩家在冒险时可聆听到来自提瓦特和泰拉之地的音声。服务器还具有唱片包，音乐由社区举荐，美妙动人的音乐，附和精心制作的唱片材质，在游戏内和小伙伴们共同聆听。<br>（进服需下载约50MB的资源包，这些资源包对服务器玩法完全没有影响，请放心下载）</p>
-                </div>
-            </div>
-            <div class="team-join">
-                <div class="team-join-info glass-card">
-                    <h3>前往KLPBBS服务器宣传帖</h3>
-                    <p>苦力怕论坛是我们之前投放宣传的主要位置，我们会将服务器特色详尽地在帖子中表现出来。您也可以登录账号，然后在帖子下发表回复，或打赏我们的帖子，提升帖子热度，吸引更多玩家前来体验服务器。</p>
-                    <a href="https://klpbbs.com/thread-117741-1-1.html" target="_blank" class="pixel-btn pixel-btn-green">立即前往</a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="block-border-1"></div>
-    </section>
-    
-    <div class="minecraft-divider-accent"></div>
-    
-    <section id="videos" class="section videos">
-        <div class="container">
-            <h2 class="section-title">精彩<span>视频展示</span></h2>
-            <div class="section-title-bg">VIDEO</div>
-            <p class="section-subtitle">观看服务器精彩视频，了解游戏玩法和最新活动</p>
-            
-            <div class="video-container">
-                <div class="video-player glass-card" id="videoPlayer">
-                    <div class="video-wrapper">
-                        <iframe id="videoFrame" src="https://player.bilibili.com/player.html?bvid=BV1jfZHBvEEb&autoplay=1&danmaku=1&muted=1" frameborder="0" allowfullscreen></iframe>
-                    </div>
-                    
-                </div>
-            </div>
-
-            <div class="team-join">
-                <div class="team-join-info glass-card">
-                    <h3>前往B站主页提供支持</h3>
-                    <p>我们非常需要您的支持！前往B站主页为服主的宣传视频进行一键三连，点点赞、投投币，让更多玩家看到我们。（能关注就更好了）<br><strong>非常感谢！</strong></strong></p>
-                    <a href="https://space.bilibili.com/535053377" target="_blank" class="pixel-btn pixel-btn-green">立即前往</a>
-                </div>
-            </div>
-            
-        </div>
-    </section>
-
-    <div class="minecraft-divider-accent"></div>
-    
-    <section id="join-us" class="join-us">
-        <div class="container join-content">
-            <h2 class="join-title">加入<span>Comet</span></h2>
-            <p class="join-text">使用手机或电脑，输入群号或扫码加入QQ群，阅读群公告，即刻获取服务器IP端口。<br>准备好开始你的冒险了吗？立即加入我们，与其他的冒险家一起探索，创造，征服这个神奇的世界！</p>
-            
-            <div class="btn-group">
-                <a href="minecraft://?addExternalServer=Comet 陆上彗星|mcbe.mccomet.top:34004" class="btn btn-join">
-                    <i class="fas fa-gamepad"></i>启动游戏
-                </a>
-                <a href="https://doc.mccomet.top/server/#🚲-开始加入服务器" target="_blank" class="btn btn-secondary">
-                    <i class="fas fa-rectangle-list"></i>进服步骤
-                </a>
-                <a href="https://qm.qq.com/q/WfAt2eh7u6" target="_blank" class="btn btn-secondary">
-                    <i class="fab fa-qq"></i>加入官方QQ群
-                </a>
-            </div>
-
-            <div class="join-info">
-                <div><h3 class="join-info-title"></h3></div>
-                <div><h3 class="join-info-title"></h3></div>
-            </div>
-            
-            <div class="minecraft-qr">
-                <img src="assets/images/qr-code.jpg" alt="服务器QR码">
-            </div>
-        </div>
-    </section>
-
-    <div class="minecraft-divider"></div>
-
-    <section id="subserver" class="join-us subserver-section">
-        <div class="container join-content">
-            <div class="subserver-avatar">
-                <div class="minecraft-avatar">
-                    <img src="https://p.qlogo.cn/gh/785391389/785391389/640/"></img>
-                </div>
-            </div>
-            <h2 class="section-title">体验一下我们的 <span> Java 服务器</span></h2>
-            <p class="subserver-text"><span>Comet Java 私服 2.0 </span>—— 体验由社区强力驱动，且运行在物理机的插件模组混合的休闲生存服，无论电脑手机均可（爱来自手机服主<font color="#ECBBBC">❤</font>）<br><strong>这是我们新的尝试！</strong></p>
-
-            <div class="btn-group">
-                <a href="https://server.comet.qzz.io" target="_blank" class="btn btn-join">
-                    <i class="fas fa-external-link-alt"></i>前往服务器网站
-                </a>
-                <a href="https://qm.qq.com/q/PAGjOt4p6S" target="_blank" class="btn btn-secondary">
-                    <i class="fab fa-qq"></i>加入QQ群
-                </a>
-            </div>
-
-        </div>
-        <div class="subserver-bg" id="subserverBg"></div>
-    </section>
-
-    <div class="footer-divider"></div>
-    
-    <footer>
-        <div class="container">
-            <div class="footer-top">
-                <div class="footer-col">
-                    <div class="footer-logo">
-                        <img src="assets/images/server-logo.png" alt="服务器 Logo">
-                        <div class="footer-logo-text">Comet <span> 陆上彗星</span></div>
-                    </div>
-                    <p class="footer-desc">Comet（陆上彗星）是基于 Minecraft 基岩版环境（BDS）运维的云服务器群组。我们设置有生存服务器、小游戏服务器等，以丰富玩家的游戏体验，但我们仍然以打造稳定、清爽、原汁原味的基岩版生存服务器为主。</p>
-                    <div class="footer-social">
-                        <a href="javascript:void(0)" class="social-icon copy-contact" data-copy="674767893">
-                            <i class="fab fa-qq"></i>
-                        </a>
-                        <a href="javascript:void(0)" class="social-icon copy-contact" data-copy="https://space.bilibili.com/535053377">
-                            <i class="fab fa-bilibili"></i>
-                        </a>
-                        <a href="javascript:void(0)" class="social-icon copy-contact" data-copy="达达源">
-                            <i class="fab fa-tiktok"></i>
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="footer-col">
-                    <h3 class="footer-title">快速链接</h3>
-                    <ul class="footer-links">
-                        <li><a href="https://doc.mccomet.top/" target="_blank">服务器文档站</a></li>
-                        <li><a href="./team.html#admin-group">服务器管理组</a></li>
-                        <li><a href="./donate.html">支持我们</a></li>
-                        <li><a href="https://uniteban.megastudio.cn/" target="_blank">UniteBan 联合封禁</a></li>
-                        <li><a href="https://klpbbs.com/thread-117741-1-1.html" target="_blank">苦力怕论坛宣传帖</a></li>
-                        <li><a href="https://www.minebbs.com/threads/comet.24000/" target="_blank">MineBBS宣传帖</a></li>
-                        <li><a href="https://www.bilibili.com/opus/1171471653064933381?spm_id_from=333.1387.0.0" target="_blank">BiliBili宣传帖</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-col">
-                    <h3 class="footer-title">推荐服务器</h3>
-                    <ul class="footer-links">
-                        <li><a href="https://doc.mccomet.top/server/subs/main.html" target="_blank">Comet 生存服务器</a></li>
-                        <li><a href="https://doc.mccomet.top/server/subs/cge.html" target="_blank">Comet 枪战服务器</a></li>
-                        <li><a href="https://server.feather.qzz.io" target="_blank">Comet Java 私服</a></li>
-                        <li><a href="https://qm.qq.com/q/cMJbLsZi6c" target="_blank">SlimeCraft 互通服</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-col">
-                    <h3 class="footer-title">联系我们</h3>
-                    <ul class="footer-contact">
-                        <li><i class="fas fa-envelope"></i> 服务器邮箱: createtop@yeah.net</li>
-                        <li><i class="fab fa-qq"></i> QQ群: 674767893</li>
-                        <li><i class="fas fa-headset"></i>在线时间: 7*24运行</li>
-                        <li><i class="fas fa-map-marker-alt"></i> 中国·江苏</li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div class="footer-bottom">
-                <div class="server-uptime" id="serverUptime"></div>
-                <p class="copyright">&copy; 2026 Comet Minecraft 服务器. 保留所有权利. Minecraft是Mojang Studios的商标，本站与Mojang和Microsoft没有从属关系。</p>
-            </div>
-        </div>
-    </footer>
-    
-    <div class="back-to-top" id="backToTop">
-        <i class="fas fa-chevron-up"></i>
+        <p class="hero-tally">自 2022 年 2 月开服，今天是第 <span class="hero-days" data-days>—</span> 天。</p>
+      </div>
     </div>
-    
-    <div class="notification-container" id="notificationContainer"></div>
-    
-    <script>
-        window.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
-                document.getElementById('siteLoader').classList.add('loaded');
-            }, 1000);
-            
-            initNavigation();
-            // 初始高亮设置（根据当前 URL 哈希）
-            if (window.location.hash) {
-                updateActiveNavItem(window.location.hash);
-            } else {
-                updateActiveNavItem();
-            }
-            initFallingBlocks();
-            initScrollAnimations();
-            initBackToTop();
-            initVideoPlayer();
-            initNotifications();
-            initGallery();
-            initCopyContact();
-            
-            fetchServerStatus();
-            
-            setInterval(fetchServerStatus, 60000);
+  </section>
 
-            window.addEventListener('scroll', function() {
-                if (mobileToggle && navLinks && navLinks.classList.contains('active')) {
-                    // 如果滚动时菜单开着，自动关闭（提升体验）
-                    mobileToggle.classList.remove('active');
-                    navLinks.classList.remove('active');
-                }
-            });
-            
-            try {
-                new SimpleParticles();
-            } catch (err) {
-                console.log('粒子效果初始化失败，不影响网站使用');
-            }
-            
-            try {
-                initPixelParticles();
-            } catch (err) {
-                console.log('像素粒子初始化失败，不影响网站使用');
-            }
-        });
-        
-            // 复制联系方式
-            function initCopyContact() {
-                document.querySelectorAll('.copy-contact').forEach(item => {
-                    item.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        
-                        const contactInfo = this.getAttribute('data-copy');
-                        
-                        const tempInput = document.createElement('input');
-                        tempInput.value = contactInfo;
-                        tempInput.style.position = 'absolute';
-                        tempInput.style.left = '-9999px';
-                        document.body.appendChild(tempInput);
-                        
-                        tempInput.select();
-                        document.execCommand('copy');
-                        
-                        document.body.removeChild(tempInput);
-                        
-                        showNotification(`已复制: ${contactInfo}`, 'success');
-                        
-                        this.classList.add('copied');
-                        setTimeout(() => {
-                            this.classList.remove('copied');
-                        }, 700);
-                    });
-                });
-            }
+  <!-- ============ 关于 ============ -->
+  <section class="band band--inset band--surface" id="about" aria-labelledby="about-title">
+    <div class="container mission">
+      <figure class="mission-art">
+        <svg viewBox="0 0 420 320" role="img" aria-label="一座漂浮的等距方块小岛，上面有一棵树和几块石头">
+          <defs>
+            <linearGradient id="islandTop" x1="0" y1="0" x2="0.4" y2="1">
+              <stop class="iso-top-a" offset="0"/>
+              <stop class="iso-top-b" offset="1"/>
+            </linearGradient>
+            <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="16"/>
+            </filter>
+            <g id="cube">
+              <path d="M0 -12 21 0 0 12 -21 0Z" fill="currentColor" fill-opacity=".95"/>
+              <path d="M-21 0 0 12 0 32 -21 20Z" fill="currentColor" fill-opacity=".52"/>
+              <path d="M21 0 0 12 0 32 21 20Z" fill="currentColor" fill-opacity=".7"/>
+            </g>
+            <g id="trunk">
+              <path d="M0 -3 5 0 0 3 -5 0Z" fill="currentColor" fill-opacity=".95"/>
+              <path d="M-5 0 0 3 0 29 -5 26Z" fill="currentColor" fill-opacity=".55"/>
+              <path d="M5 0 0 3 0 29 5 26Z" fill="currentColor" fill-opacity=".75"/>
+            </g>
+          </defs>
 
-            // 通知
-            function showNotification(message, type = 'info') {
-                // 将消息中的 URL 转换为可点击链接
-                function linkify(text) {
-                    const urlRegex = /(https?:\/\/[^\s]+)/g;
-                    return text.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener" style="color: #0C6EA9; text-decoration: underline;">$1</a>');
-                }
-                
-                const notification = document.createElement('div');
-                notification.className = `notification notification-${type}`;
-                notification.innerHTML = `
-                    <div class="notification-icon">
-                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
-                    </div>
-                    <div class="notification-message">${linkify(message)}</div>
-                `;
-                
-                const container = document.getElementById('notificationContainer');
-                container.appendChild(notification);
-                
-                setTimeout(() => {
-                    notification.classList.add('show');
-                }, 10);
-                
-                setTimeout(() => {
-                    notification.classList.remove('show');
-                    setTimeout(() => {
-                        container.removeChild(notification);
-                    }, 300);
-                }, 5000);
-            }
-        
-        function initNavigation() {
-            window.addEventListener('scroll', function() {
-                const header = document.querySelector('header');
-                const scrollPosition = window.scrollY;
-                
-                header.classList.toggle('scrolled', scrollPosition > 10);
-                
-                try {
-                    updateActiveNavItem();
-                } catch (err) {
-                    console.log('导航项更新失败');
-                }
-                
-                const backToTop = document.getElementById('backToTop');
-                if (backToTop) {
-                    backToTop.classList.toggle('active', scrollPosition > 500);
-                }
-            });
-            
-            const mobileToggle = document.getElementById('mobileToggle');
-            const navLinks = document.getElementById('navLinks');
-            
-            if (mobileToggle && navLinks) {
-                mobileToggle.addEventListener('click', function() {
-                    this.classList.toggle('active');
-                    navLinks.classList.toggle('active');
-                });
-            }
-        }
-        
-        function updateActiveNavItem(forcedTarget = null) {
-            try {
-                const scrollPosition = window.scrollY;
-                const headerHeight = document.querySelector('header').offsetHeight;
-                const sections = document.querySelectorAll('section[id]');
-                
-                let currentSection = '';
-                
-                if (forcedTarget) {
-                    currentSection = forcedTarget;
-                } else {
-                    sections.forEach(section => {
-                        const sectionTop = section.offsetTop - headerHeight - 100;
-                        const sectionHeight = section.offsetHeight;
-                        
-                        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                            currentSection = '#' + section.getAttribute('id');
-                        }
-                    });
-                }
-                
-                // 只对内部锚点链接更新高亮，外部链接永远不加 active 类
-                document.querySelectorAll('.nav-links a').forEach(link => {
-                    const href = link.getAttribute('href');
-                    const isInternalAnchor = href && href.startsWith('#');
-                    if (isInternalAnchor) {
-                        link.classList.toggle('active', link.getAttribute('href') === currentSection);
-                    } else {
-                        link.classList.remove('active'); // 外部链接永远不高亮
-                    }
-                });
-            } catch (err) {
-                console.log('导航项更新出错，不影响网站使用');
-            }
-        }
-        
-        class SimpleParticles {
-            constructor() {
-                this.canvas = document.createElement('canvas');
-                this.ctx = this.canvas.getContext('2d');
-                this.canvas.className = 'bg-particles';
-                document.body.appendChild(this.canvas);
-                
-                this.particles = [];
-                this.particleCount = window.innerWidth < 768 ? 30 : 60;
-                
-                this.resize();
-                this.init();
-                this.animate();
-                
-                window.addEventListener('resize', () => this.resize());
-            }
-            
-            resize() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
-                this.particleCount = window.innerWidth < 768 ? 30 : 60;
-                this.init();
-            }
-            
-            init() {
-                this.particles = [];
-                for (let i = 0; i < this.particleCount; i++) {
-                    const size = Math.random() * 3 + 1;
-                    const colors = [
-                        'rgba(90, 189, 60, ',
-                        'rgba(219, 192, 116, ',
-                        'rgba(74, 234, 255, ',
-                        'rgba(139, 95, 61, '
-                    ];
-                    
-                    const colorIndex = Math.floor(Math.random() * colors.length);
-                    const opacity = Math.random() * 0.3 + 0.1;
-                    
-                    this.particles.push({
-                        x: Math.random() * this.canvas.width,
-                        y: Math.random() * this.canvas.height,
-                        radius: size,
-                        color: colors[colorIndex] + opacity + ')',
-                        speed: Math.random() * 0.6 + 0.2,
-                        direction: Math.random() * Math.PI * 2
-                    });
-                }
-            }
-            
-            animate() {
-                if (document.hidden) {
-                    setTimeout(() => requestAnimationFrame(() => this.animate()), 1000);
-                    return;
-                }
-                
-                requestAnimationFrame(() => this.animate());
-                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                
-                this.particles.forEach(particle => {
-                    particle.x += Math.cos(particle.direction) * particle.speed;
-                    particle.y += Math.sin(particle.direction) * particle.speed;
-                    
-                    if (particle.x < 0) particle.x = this.canvas.width;
-                    if (particle.x > this.canvas.width) particle.x = 0;
-                    if (particle.y < 0) particle.y = this.canvas.height;
-                    if (particle.y > this.canvas.height) particle.y = 0;
-                    
-                    this.ctx.beginPath();
-                    this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-                    this.ctx.fillStyle = particle.color;
-                    this.ctx.fill();
-                });
-                
-                if (window.innerWidth > 768) {
-                    let maxConnections = 3;
-                    
-                    this.particles.forEach((particle, i) => {
-                        let connections = 0;
-                        for (let j = i + 1; j < this.particles.length && connections < maxConnections; j++) {
-                            const otherParticle = this.particles[j];
-                            const dx = particle.x - otherParticle.x;
-                            const dy = particle.y - otherParticle.y;
-                            const distance = Math.sqrt(dx * dx + dy * dy);
-                            
-                            if (distance < 100) {
-                                this.ctx.beginPath();
-                                this.ctx.moveTo(particle.x, particle.y);
-                                this.ctx.lineTo(otherParticle.x, otherParticle.y);
-                                
-                                const opacity = 0.15 * (1 - distance / 100);
-                                this.ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
-                                this.ctx.lineWidth = 0.5;
-                                this.ctx.stroke();
-                                connections++;
-                            }
-                        }
-                    });
-                }
-            }
-        }
-        
-        function initFallingBlocks() {
-            try {
-                const container = document.getElementById('fallingBlocks');
-                if (!container) return;
-                
-                const blockColors = [
-                    'var(--primary)',
-                    'var(--accent)',
-                    'var(--info)',
-                    'var(--stone)',
-                    'var(--redstone)',
-                    'var(--diamond)',
-                    'var(--brown)'
-                ];
-                
-                const blockCount = window.innerWidth < 768 ? 8 : 15;
-                
-                for (let i = 0; i < blockCount; i++) {
-                    const block = document.createElement('div');
-                    block.className = 'falling-block';
-                    
-                    const size = Math.random() * 15 + 10;
-                    const positionX = Math.random() * 100;
-                    const duration = Math.random() * 20 + 10;
-                    const delay = Math.random() * 15;
-                    const colorIndex = Math.floor(Math.random() * blockColors.length);
-                    
-                    block.style.width = `${size}px`;
-                    block.style.height = `${size}px`;
-                    block.style.left = `${positionX}%`;
-                    block.style.animationDuration = `${duration}s`;
-                    block.style.animationDelay = `${delay}s`;
-                    block.style.backgroundColor = blockColors[colorIndex];
-                    
-                    container.appendChild(block);
-                }
-            } catch (err) {
-                console.log('飘落服务器初始化失败，不影响网站使用');
-            }
-        }
-        
-        function initPixelParticles() {
-            try {
-                const heroSection = document.querySelector('.hero');
-                if (!heroSection) return;
-                
-                const particleCount = window.innerWidth < 768 ? 15 : 30;
-                
-                for (let i = 0; i < particleCount; i++) {
-                    const particle = document.createElement('div');
-                    particle.className = 'pixel-particle';
-                    
-                    const x = Math.random() * 100;
-                    const y = Math.random() * 100;
-                    
-                    const duration = Math.random() * 40 + 20;
-                    const delay = Math.random() * 10;
-                    
-                    particle.style.left = `${x}%`;
-                    particle.style.top = `${y}%`;
-                    particle.style.backgroundColor = Math.random() > 0.5 ? 'var(--primary)' : 'var(--accent)';
-                    particle.style.animation = `float ${duration}s ease-in-out ${delay}s infinite`;
-                    particle.style.opacity = Math.random() * 0.2 + 0.1;
-                    
-                    heroSection.appendChild(particle);
-                }
-            } catch (err) {
-                console.log('像素粒子初始化失败，不影响网站使用');
-            }
-        }
-        
-        function fetchServerStatus() {
-            try {
-                const serverAddress = "z9e.52mc.pro:34004";
-                
-                fetch(`https://api.mcstatus.io/v2/status/bedrock/${serverAddress}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.online) {
-                            updateServerStatus(data);
-                        } else {
-                            updateServerOfflineStatus();
-                        }
-                    })
-                    .catch(error => {
-                        console.error("获取服务器状态失败:", error);
-                        updateServerOfflineStatus();
-                    });
-            } catch (error) {
-                console.error("获取服务器状态失败:", error);
-                updateServerOfflineStatus();
-            }
-        }
-        
-        function updateServerStatus(data) {
-            try {
-                const heroStatus = document.querySelector('.hero-badge');
-                if (heroStatus) {
-                    heroStatus.classList.add('online');
-                    heroStatus.classList.remove('offline');
-                    heroStatus.innerHTML = '<div class="status-dot"></div><span>服务器在线 - <span id="online-count">' + data.players.online + '</span>/<span id="max-count">' + data.players.max + '</span> 玩家</span>';
-                }
-                
-                const serverIndicator = document.getElementById('serverIndicator');
-                if (serverIndicator) {
-                    serverIndicator.classList.remove('offline');
-                    serverIndicator.querySelector('.indicator-text').textContent = '服务器运行中 - ' + data.players.online + '/' + data.players.max;
-                }
-                
-                const onlinePlayers = document.getElementById('online-players');
-                if (onlinePlayers) onlinePlayers.textContent = data.players.online;
-                
-                const maxPlayers = document.getElementById('max-players');
-                if (maxPlayers) maxPlayers.textContent = data.players.max;
-                
-                const gameVersion = document.getElementById('game-version');
-                if (gameVersion) gameVersion.textContent = data.version.name || "未知";
-                
-                const serverHost = document.getElementById('join-server-host');
-                if (serverHost) serverHost.textContent = data.host;
-                
-                const serverPort = document.getElementById('join-server-port');
-                if (serverPort) serverPort.textContent = data.port;
-                
-                const serverMotd = document.getElementById('server-motd');
-                if (serverMotd) {
-                    if (data.motd && data.motd.html) {
-                        serverMotd.innerHTML = data.motd.html.replace(/\\n/g, '<br>');
-                    } else if (data.motd && data.motd.clean) {
-                        serverMotd.textContent = data.motd.clean.replace(/\\n/g, '\n');
-                    }
-                }
-            } catch (err) {
-                console.error('更新服务器状态失败:', err);
-            }
-        }
-        
-        function updateServerOfflineStatus() {
-            try {
-                const heroStatus = document.querySelector('.hero-badge');
-                if (heroStatus) {
-                    heroStatus.classList.remove('online');
-                    heroStatus.classList.add('offline');
-                    heroStatus.innerHTML = '<div class="status-dot"></div><span>服务器当前离线</span>';
-                }
-                
-                const serverIndicator = document.getElementById('serverIndicator');
-                if (serverIndicator) {
-                    serverIndicator.classList.add('offline');
-                    serverIndicator.querySelector('.indicator-text').textContent = '服务器当前离线';
-                }
-                
-                const onlinePlayers = document.getElementById('online-players');
-                if (onlinePlayers) onlinePlayers.textContent = '0';
-                
-                const maxPlayers = document.getElementById('max-players');
-                if (maxPlayers) maxPlayers.textContent = '0';
-                
-                const gameVersion = document.getElementById('game-version');
-                if (gameVersion) gameVersion.textContent = '未知';
-                
-                const serverMotd = document.getElementById('server-motd');
-                if (serverMotd) serverMotd.textContent = '服务器当前离线，请稍后再试';
-            } catch (err) {
-                console.error('更新服务器离线状态失败:', err);
-            }
-        }
-        
-        function initScrollAnimations() {
-            try {
-                if (!document.getElementById('scroll-animation-style')) {
-                    var style = document.createElement('style');
-                    style.id = 'scroll-animation-style';
-                    style.textContent = `
-                        /* 需要滚动动画的元素默认隐藏 */
-                        .feature-card, .section-title, .subserver-text, .glass-card, .gallery-container, .video-player {
-                            opacity: 0;
-                        }
-                        /* 滚动显示后的可见状态 */
-                        .feature-card.shown, .section-title.shown, .subserver-text.shown, .glass-card.shown, .gallery-container.shown, .video-player.shown {
-                            opacity: 1;
-                        }
-                    `;
-                    document.head.appendChild(style);
-                }
-                if ('IntersectionObserver' in window) {
-                    var observer = new IntersectionObserver(function(entries) {
-                        entries.forEach(function(entry) {
-                            if (entry.isIntersecting) {
-                                var el = entry.target;
+          <ellipse class="iso-shadow" cx="208" cy="258" rx="110" ry="18" filter="url(#softBlur)"/>
 
-                                if (el.classList.contains('video-player') || el.classList.contains('gallery-container')) {
-                                    el.classList.add('animate__animated', 'animate__zoomIn');
-                                    const onAnimEnd = function() {
-                                        el.classList.remove('animate__animated', 'animate__zoomIn');
-                                        el.removeEventListener('animationend', onAnimEnd);
-                                    };
-                                    el.classList.add('shown');
-                                    el.addEventListener('animationend', onAnimEnd);
-                                    observer.unobserve(el);
-                                    return;
-                                }
+          <polygon class="iso-left" points="60,140 210,226 210,248 60,162"/>
+          <polygon class="iso-right" points="360,140 210,226 210,248 360,162"/>
+          <polygon class="iso-top" points="210,54 360,140 210,226 60,140"/>
 
-                                // 添加 animate.css 的淡入上浮动画
-                                el.classList.add('animate__animated', 'animate__fadeInUp');
-                                // 动画结束后：移除动画类，添加 .shown 类保持可见
-                                var onAnimEnd = function() {
-                                    el.classList.remove('animate__animated', 'animate__fadeInUp');
-                                    el.removeEventListener('animationend', onAnimEnd);
-                                };
-                                el.classList.add('shown');
-                                el.addEventListener('animationend', onAnimEnd);
-                                observer.unobserve(el);
-                            }
-                        });
-                    }, { threshold: 0.1 });
+          <g class="iso-grid" stroke-width="1" opacity=".95">
+            <line x1="180" y1="71.2" x2="330" y2="157.2"/>
+            <line x1="150" y1="88.4" x2="300" y2="174.4"/>
+            <line x1="120" y1="105.6" x2="270" y2="191.6"/>
+            <line x1="90" y1="122.8" x2="240" y2="208.8"/>
+            <line x1="240" y1="71.2" x2="90" y2="157.2"/>
+            <line x1="270" y1="88.4" x2="120" y2="174.4"/>
+            <line x1="300" y1="105.6" x2="150" y2="191.6"/>
+            <line x1="330" y1="122.8" x2="180" y2="208.8"/>
+          </g>
 
-                    // 只对需要滚动动画的元素进行观察
-                    var targets = document.querySelectorAll('.feature-card, .section-title, .subserver-text, .gallery-container, .glass-card');
-                    targets.forEach(function(el) {
-                        observer.observe(el);
-                    });
-                }
-            } catch (err) {
-                console.error('初始化滚动动画失败:', err);
-                document.querySelectorAll('.feature-card, .section-title, .subserver-text, .gallery-container, .glass-card').forEach(element => {
-                    element.style.opacity = '1';
-                });
-            }
-        }
-        
-        function initVideoPlayer() {
-            try {
-                const videoFrame = document.getElementById('videoFrame');
-                if (videoFrame) {
-                    videoFrame.setAttribute('frameborder', '0');
-                    
-                    const resizeVideo = () => {
-                        const wrapper = videoFrame.parentElement;
-                        if (wrapper) {
-                            const width = wrapper.offsetWidth;
-                            const height = width * 0.5625;
-                            videoFrame.style.width = '100%';
-                            videoFrame.style.height = '100%';
-                        }
-                    };
-                    
-                    resizeVideo();
-                    window.addEventListener('resize', resizeVideo);
-                }
-            } catch (err) {
-                console.error('初始化视频播放器失败:', err);
-            }
-        }
-        
-        function initBackToTop() {
-            try {
-                const backToTopBtn = document.getElementById('backToTop');
-                if (!backToTopBtn) return;
-                
-                backToTopBtn.addEventListener('click', function() {
-                    window.scrollTo({
-                        top: 0,
-                        behavior: 'smooth'
-                    });
-                    
-                    this.classList.add('animate__animated', 'animate__fadeOutUp');
-                    setTimeout(() => {
-                        this.classList.remove('animate__animated', 'animate__fadeOutUp');
-                    }, 1000);
-                });
-            } catch (err) {
-                console.error('初始化返回顶部按钮失败:', err);
-            }
-        }
+          <use class="iso-rock1" href="#cube" transform="translate(150,150) scale(.7)"/>
+          <use class="iso-rock2" href="#cube" transform="translate(318,132) scale(.6)"/>
 
-        const subserverSection = document.getElementById('subserver');
-        const subserverBg = document.getElementById('subserverBg');
-        if (subserverSection && subserverBg) {
-            subserverSection.addEventListener('mouseenter', () => {
-                subserverBg.classList.add('zoomed');
-            });
-            subserverSection.addEventListener('mouseleave', () => {
-                subserverBg.classList.remove('zoomed');
-            });
-        }
-        
-        function initNotifications() {
-            try {
-                setTimeout(() => {
-                    showNotification('欢迎来到 Comet 服务器官网！', '畅享多样玩法与精彩活动，立即加入冒险！', 'info');
-                }, 2000);
-            } catch (err) {
-                console.error('初始化通知系统失败:', err);
-            }
-        }
+          <use class="iso-trunk" href="#trunk" transform="translate(250,148)"/>
+          <use class="iso-leaf1" href="#cube" transform="translate(250,128) scale(.78)"/>
+          <use class="iso-leaf2" href="#cube" transform="translate(234,119) scale(.55)"/>
+          <use class="iso-leaf3" href="#cube" transform="translate(266,119) scale(.55)"/>
+          <use class="iso-leaf2" href="#cube" transform="translate(250,104) scale(.5)"/>
 
-        // 服务器成立正计时
-        function updateServerUptime() {
-            // 需要配置的部分：设置服务器成立日期和时间
-            const serverStartDate = new Date('2023-02-01T00:00:00'); // 格式：YYYY-MM-DDTHH:MM:SS，按需修改
+          <use class="iso-float1" href="#cube" transform="translate(330,78) scale(.55)"/>
+          <use class="iso-float2" href="#cube" transform="translate(96,100) scale(.45)"/>
+          <use class="iso-float3" href="#cube" transform="translate(352,186) scale(.38)" opacity=".8"/>
+        </svg>
+      </figure>
 
-            const now = new Date();
-            const diffMs = now - serverStartDate; // 相差毫秒数
+      <div class="mission-copy">
+        <h2 class="t-h2" id="about-title">我们只是还没散场</h2>
+        <div class="prose">
+          <p>
+            2022 年 2 月，几个朋友开了第一张地图。四年过去，服务器从基岩版搬到 Java，
+            地图从第一张换到第四张，人走了一批又回来一批，最早那几位还在。
+          </p>
+          <p>
+            四周目跑在 Paper 上，装了 Geyser 和 Floodgate，手机和电脑能进同一个世界。
+            没有充值入口，也没有付费才能去的地方；管理组不领工资，靠的是几个还愿意半夜爬起来修服的人。
+          </p>
+        </div>
+        <blockquote class="quote">
+          <strong>“原班人马，倾力打造。”</strong><br>
+          这句从二周目挂到现在的口号，一直没人提过要换。
+        </blockquote>
+      </div>
+    </div>
+  </section>
 
-            if (diffMs < 0) {
-                document.getElementById('serverUptime').innerText = '服务器即将上线，敬请期待！';
-                return;
-            }
+  <!-- ============ 有什么不一样 ============ -->
+  <section class="band band--full" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="features-title">这里有什么不一样</h2>
+        <p class="t-lead">没有花哨的玩法列表。下面六条，是我们真的做到了、并且愿意被检验的。</p>
+      </div>
 
-            const totalSeconds = Math.floor(diffMs / 1000);
-            const days = Math.floor(totalSeconds / 86400);
-            const hours = Math.floor((totalSeconds % 86400) / 3600);
-            const minutes = Math.floor((totalSeconds % 3600) / 60);
-            const seconds = totalSeconds % 60;
+      <ul class="claims">
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="9" rx="1.5"/><rect x="12.5" y="9.5" width="9" height="10.5" rx="1.5"/><path d="M5.5 8h6"/></svg>
+          </span>
+          <h3>双端同服</h3>
+          <p>Java 与基岩连的是同一个服务端。版本对不上，也能进同一个世界。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9A7.5 7.5 0 0 1 16 5.2"/><path d="M16 2v3.6h-3.6"/><path d="M20.5 15A7.5 7.5 0 0 1 8 18.8"/><path d="M8 22v-3.6h3.6"/></svg>
+          </span>
+          <h3>同一份存档</h3>
+          <p>手机里盖到一半的房子，换电脑打开还在原地，坐标都不带变的。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.6-7.2-9.2A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.2 2.7C19.2 15.4 12 20 12 20Z"/></svg>
+          </span>
+          <h3>公益运营</h3>
+          <p>没有充值入口，没有付费特权，也没有只对某些人开的地图；整个财务数据均公开。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          </span>
+          <h3>持久运营</h3>
+          <p>无论历经多少挫折，我们仍从 2022 年开服至今。你现在看到的地址，两年后大概率还是它。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.5 7 4 4 4.5v13.5c3-.5 6 0 8 2 2-2 5-2.5 8-2V4.5c-3-.5-6 0-8 2Z"/><path d="M12 6.5V20"/></svg>
+          </span>
+          <h3>文档齐全</h3>
+          <p>玩法、插件、指令、特色内容等游戏内容都写在文档站，不用在群里问三遍。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.8 8-8 9-4.2-1-8-4-8-9V6Z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
+          </span>
+          <h3>规则明确</h3>
+          <p>玩家守则公开写在文档站，处理按条款走，不按关系走。</p>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-            document.getElementById('serverUptime').innerHTML = 
-                `陆上彗星服务器已成立 <strong>${days}天${hours}小时${minutes}分${seconds}秒</strong>`;
-        }
+  <!-- ============ 谁在玩 ============ -->
+  <section class="band band--inset band--tint" id="who" aria-labelledby="who-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="who-title">四种人，一张地图</h2>
+        <p class="t-lead">存续四年的服务器，最后剩下的往往是这几种人。</p>
+      </div>
 
-        // 立即执行一次
-        updateServerUptime();
+      <ul class="persona-grid">
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".55"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".78"/></svg>
+          <div>
+            <h3>建筑党</h3>
+            <p>从第一块木板开始，把整座城一点点盖进存档里。</p>
+          </div>
+        </li>
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor" opacity=".9"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".45"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".65"/></svg>
+          <div>
+            <h3>红石党</h3>
+            <p>研究机器、卡 Tick、把服务器的 CPU 拉满，然后被管理组请去喝茶。</p>
+          </div>
+        </li>
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor" opacity=".8"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".38"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".55"/></svg>
+          <div>
+            <h3>休闲党</h3>
+            <p>上线钓鱼、种地、看别人盖房，一个月来两次也不掉队。</p>
+          </div>
+        </li>
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor" opacity=".7"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".32"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".48"/></svg>
+          <div>
+            <h3>刚入坑</h3>
+            <p>第一次进服，先要学会查版本、填地址、看懂出生点那块牌子。</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-        // 每秒更新一次
-        setInterval(updateServerUptime, 1000);
+  <!-- ============ 三步开玩 ============ -->
+  <section class="band band--full" id="start" aria-labelledby="start-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="start-title">三步，今晚就能进</h2>
+        <p class="t-lead">不需要注册，不需要付费，也不用先填一张表。</p>
+      </div>
 
-        function initGallery() {
-            const slider = document.getElementById('gallerySlider');
-            if (!slider) return;
-            const slides = document.querySelectorAll('.gallery-slide');
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
-            const indicators = document.querySelectorAll('.indicator');
-            if (!slides.length) return;
+      <ol class="steps">
+        <li class="step">
+          <span class="num">01</span>
+          <h3>加群</h3>
+          <p>主群 <span class="t-mono">674767893</span>。公告、开服时间、地址，都发在群里和置顶。</p>
+          <a class="btn btn--sm btn--dark step-action" href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">加入群聊</a>
+        </li>
+        <li class="step">
+          <span class="num">02</span>
+          <h3>读文档</h3>
+          <p>连接方式、支持的版本、客户端设置和玩家守则，都写在文档站。</p>
+          <a class="btn btn--sm btn--ghost step-action" href="https://doc.mccomet.top" target="_blank" rel="noopener">打开文档站</a>
+        </li>
+        <li class="step">
+          <span class="num">03</span>
+          <h3>拿地址</h3>
+          <p>服务器地址不在网页上公开。进群看置顶，或者在群里问一句。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-            let currentIndex = 0;
-            const totalSlides = slides.length;
-            let autoPlayInterval = null;
-            const autoPlayDelay = 3000; // 3秒自动轮播
-            let isVisible = false;      // 轮播图容器是否在视口中
-            let isHovered = false;      // 鼠标是否悬停在容器上
+  <!-- ============ 常见问题 ============ -->
+  <section class="band band--inset band--surface" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="faq-title">进服之前，先看这六条</h2>
+      </div>
 
-            // 更新轮播显示
-            function updateGallery() {
-                slider.style.transform = `translateX(-${currentIndex * 100}%)`;
-                slides.forEach((slide, idx) => {
-                    slide.classList.toggle('active', idx === currentIndex);
-                });
-                indicators.forEach((indicator, idx) => {
-                    indicator.classList.toggle('active', idx === currentIndex);
-                });
-            }
+      <div class="faq">
+        <details>
+          <summary>玩这个要花钱吗？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">不用。服务器是公益运营的，没有充值入口，也没有付费才能进的地方。你唯一需要花的是一台能跑 Minecraft 的设备和一点时间。</div>
+        </details>
+        <details>
+          <summary>手机能进吗？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">能。四周目开了基岩互通，手机、平板、主机上的基岩版和电脑上的 Java 版连的是同一个服务端，看到的是同一份存档。</div>
+        </details>
+        <details>
+          <summary>服务器在哪个机房？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">江苏。国内直连延迟通常在一个可以接受的范围内，具体体感取决于你所在的城市和运营商。</div>
+        </details>
+        <details>
+          <summary>出问题找谁？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">先进主群 674767893，在群里 @ 管理员；需要发截图或者长文字，用邮箱 createtop@yeah.net。</div>
+        </details>
+        <details>
+          <summary>新手教程在哪？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">文档站 doc.mccomet.top。里面有连接步骤、版本说明、常用指令和玩家守则，比群里问一遍快得多。</div>
+        </details>
+        <details>
+          <summary>现在是什么阶段？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">四周目公测中。地图在跑，插件和权限还在调，遇到小毛病属于正常范围，反馈我们会看。</div>
+        </details>
+      </div>
+    </div>
+  </section>
 
-            // 下一张
-            function nextSlide() {
-                currentIndex = (currentIndex + 1) % totalSlides;
-                updateGallery();
-            }
+  <!-- ============ CTA ============ -->
+  <section class="band band--inset band--dark cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div>
+        <h2 class="t-h2" id="cta-title">欢迎加入我们的社区</h2>
+        <p>即刻加入我们的QQ群聊，获取服务器IP。IP暂不对外公开。</p>
+      </div>
+      <div class="cta-actions">
+        <div class="addr">
+          <code>674767893</code>
+          <button class="btn btn--light" type="button" data-copy="674767893">复制群号</button>
+        </div>
+        <a class="btn btn--light" href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">加入群聊</a>
+      </div>
+    </div>
+  </section>
 
-            // 上一张
-            function prevSlide() {
-                currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
-                updateGallery();
-            }
+</main>
 
-            // 重置自动轮播定时器
-            function resetAutoPlay() {
-                if (autoPlayInterval) {
-                    clearInterval(autoPlayInterval);
-                    autoPlayInterval = null;
-                }
-                // 仅在容器可见且鼠标未悬停时启动自动轮播
-                if (isVisible && !isHovered) {
-                    autoPlayInterval = setInterval(nextSlide, autoPlayDelay);
-                }
-            }
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="陆上彗星 首页">
+          <img class="brand-mark" src="assets/img/logo.png?v=mx60gyb1" alt="" width="26" height="26" decoding="async">
+          <!-- 品牌字标（COMET），颜色见 tokens.css 的 --wm-* 变量；改图请改这个文件 -->
+<svg class="brand-word" viewBox="0 0 1024 251" aria-hidden="true" focusable="false"><defs><linearGradient id="wm-grad-footer" gradientUnits="userSpaceOnUse" x1="884.3" y1="106.5" x2="941" y2="95.1"><stop offset="0" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top-3)"/><stop offset="1" stop-color="var(--wm-top-3)"/></linearGradient></defs><path fill="var(--wm-shadow)" d="M100.5 41.1h101.2l4.1-22.1 9.5 27.9-3.9 21.8h-26.1l-.3-.9h-46.1l.4.9h-26.1l-25 108.1h-20.4zm174.4 41.7l5.9-41.7h50.6l-3.1 27.6h-40.1l-5.5 41zm237.3 1.4h-1.1l.6-43.1.7 27.6zm-1.8 45.1h53.1l-.8 26.2h-51.5zm51.1-60.6l.8-27.6.6 43.1h-1.2zm50.9 42.4h-49.2l-.3-26.9h51.8l6 142.4.9.1-2.6 24.2h-.9v.1h-.1zm80.2 20.6l.2-.8-1.6-19.3-.2.9-3.5-43.8-.1-.4.1-.3-.3-3.8 3.7-23.2 1 .1 3.8 44.5-.1.8 1.8 18.7 10.4 121.5-.5 2.4 1 .2-4.9 21.7h-.9v.1h-.1zm60-2.4h53l-8.1 26.2h-42zm-10.1-88.2h101.2l-8.8 27.6h-89.2zm-131.4-41.1l1.8 41.1h-3.3l-.6-13zm300.5 68.7v-.1h-.2l-.7-.3 12.1-27.2 39.6 185.5-13.6 24.4zm98.3 0h-29.8l-6.7-27.6h50.6zm-59.9 182.2h-1l-.1.1h-.1l12.3-22 .8.4zm-494.1.1v-.1h-1l-2.6-24.2 1-.1 6-142.4h51.8l-.4 26.9h-49.1zm-84.3 0h-.1v-.1h-1l-4.8-21.7.9-.2-.5-2.4 17.8-207.6.1.9 1.6-17.7 4 26.3-1.5 17.6.2.8zm-204-21.6l.9-.4 10.6 22h-.1v-.1h-1zm-.2-2.8l9.2-49.8 11.2 25.3-8.7 48.9z"/><path fill="var(--wm-gray)" d="M125.8 41.1h50.6l10.5 27.6h-49.2zm79.8-20.8l3.8-20.3 9.2 28.1-3.5 20.1zm69.1 63.9l3.1-21.8 7.6 27.2-2.9 21.5zm109.1-63.9l1.7-20.3 4.3 28.1-1.6 20.1zm79-20.3l2.1 28.1-.5 13h-3.3zm147.6 41.1h-.8l-.6-13 2.1-28.1.9 20.3zm73.7-13l4.3-28.1 3.5 41.1-4.4 27.6zm8.6 105l-1.8-22 4.7-26.9 1.9 22.3zm117.6-64.4h-49.1l6.6-27.6h50.6zm101.3 0h-49.1l-7.2-40.6 9.3-28.1 7.6 41.1h50.6zm73.7 0h-5.2l-6.7-27.6h25.3z"/><path fill="var(--wm-face)" d="M67.8 176.8h108.8l-9.2 49.8h-167.4l13.4-49.8v-.1l36.5-135.6.1-.1 11-41h148.4l-7.7 41.1h-101.2zm298.3 49.8h-167.3l8.4-49.8v-.1l23-135.6v-.1l7-41h148.3zm-34.7-185.5h-50.6l-6.1 43.1.7 2.3-12.7 89.3h10.9v.4l-.1.5h.1v.1h42.4zm81.9-41.1h49.5l-1.7 41.1h3.3 47.3v.2l-.6 42.9h-51.8l-6 142.4v1h-55.5l-.2-.9h-.1v-.1zm284.2 106.5l-1.9-22.3-3.7-43.2-3.5-41h148.4l6.9 41.1h-101.2l4.9 43.1h.1 51.7l6.4 45.1h-53l5.3 47.5h108.8l8.5 49.8h-167.4zm-21.1 120.1v.1h-.1l-.1.9h-55.5v-1l-6-142.4h-51.8l.6 45.1h-53.1l.7-45.1h51.8l-.6-43.1h50.6l-1.8-41.1h49.5zm246.4-185.5h-50.6l-7.6-41.1h148.3l11.1 41.1h-50.6l44.7 185.5h-55.7z"/><path fill="var(--wm-face-3)" d="M1.7 229h166.8l10.6 22h-162zm207.8 22l-9.7-22h166.8l5 22zm188-24.4h55.8l2.6 24.4h-54zm223.2 0h55.7l-4.4 24.4h-54zm253.5 2.4l-9.8 22h-162l4.9-22zm128.6 22h-54l12.3-22h55.6z"/><path fill="var(--wm-face-2)" d="M0 226.6h167.4l1.5 3.1h-166.7zm198.8 0h167.3l.7 3.1h-166.7zm198.7 0h55.8l.3 3.1h-55.5zm223.2 0h55.7l-.5 3.1h-55.6zm253.1 3.1h-166.7l.7-3.1h167.4zm88.6-3.1h55.7l-1.9 3.1h-55.6z"/><path fill="var(--wm-top-2)" d="M65.6 0h143.8l-3.8 20.3h-25l-4.2 20.8h-50.6l4.8-20.8h-25l-5.1 20.8h-45.8zm209.1 84.2h-25.9l3.4-21.8h25.6zm109.1-63.9h-25l-.2 1.3-1.9 19.5h-19l-.1 1.3h-6.3l2.5-22.1h-50.1l-2.9 20.8h-25.3l3.2-20.8h-20.3l3.4-20.3h143.7zm77.3 20.8h-25.3l1.1-20.8h-20.3l1.4-20.3h44.8zm24.7 21.3h-25.6l.9-21.3h25.3zm151.2-42.1h-20.3l-.9-20.3h44.8l2.9 41.1h-25.3zm4.8 86.2h26.2l1.6 22.8h-26.5zm81.9 0h-21.2l-2-22.3h21zm41.5-86.2h-25l2.3 20.8h-45.8l-3.6-41.1h143.7l3.4 20.3h-25l3.2 20.8h-50.6zm178.2 0h-25l4.4 20.8h-45.9l-7.7-41.1h143.7l5.5 20.3h-25l5.3 20.8h-25.3l5.1 21.3h-25.6zm14.5 63.9h25.9l5.4 22.3h-26.2z"/><path fill="url(#wm-grad-footer)" d="M864.6 0h6.2l7.7 41.1h-6.3zm58.2 41.1h6.3l40.2 185.5h-6.9z"/><path fill="var(--wm-top-3)" d="M50.3 39.8h6.3l-49.6 186.8h-7zm183.6-20.8h6.3l-34.5 207.6h-6.9zm97.5 22.1h6.3l-14.9 135.7h-6.8zm80.6-22.1h6.3l-13.8 207.6h-7zm99.1 65.2h6.4l-.4 45.1h-6.7zm51.2-43.1h6.3l.7 43.1h-6.4zm49.6-22.1h6.3l1 22.1h-6.3zm2.8 65.2h6.5l6.4 142.4h-6.9zm82.7 20.9h6.6l10.8 121.5h-7zm-5.6-65.3h6.3l4.1 45.8h-6.5z"/><path fill="var(--wm-top)" d="M61 0h6.2l-10.9 41.1h-6.4zm176.2 0h6.2l-3.4 20.3h-6.3zm176.1 0h6.2l-1.3 20.3h-6.3zm197.8 0h6.2l1 20.3h-6.3zm77.3 0h6.2l3.7 41.1h-6.4zm7.2 84.2h6.5l2 22.3h-6.6z"/></svg>
 
-            // 按钮事件（重置定时器）
-            if (prevBtn) {
-                prevBtn.addEventListener('click', () => {
-                    prevSlide();
-                    resetAutoPlay();
-                });
-            }
-            if (nextBtn) {
-                nextBtn.addEventListener('click', () => {
-                    nextSlide();
-                    resetAutoPlay();
-                });
-            }
+        </a>
+        <p>四年，四张地图，人走了一批又回来一批。<br>
+          服务器还开着。Java 与基岩同服，四周目公测中。</p>
+      </div>
 
-            // 指示器点击（重置定时器）
-            indicators.forEach((indicator, idx) => {
-                indicator.addEventListener('click', () => {
-                    currentIndex = idx;
-                    updateGallery();
-                    resetAutoPlay();
-                });
-            });
+      <nav aria-labelledby="f-site">
+        <h4 id="f-site">站点</h4>
+        <ul>
+          <li><a href="404.html">时间线</a></li>
+          <li><a href="https://klpbbs.com/thread-117741-1-1.html" target="_blank" rel="noopener">苦力怕论坛宣传帖 ↗</a></li>
+          <li><a href="https://www.minebbs.com/threads/comet.24000/" target="_blank" rel="noopener">MineBBS 宣传帖 ↗</a></li>
+          <li><a href="https://www.bilibili.com/opus/1171471653064933381" target="_blank" rel="noopener">B 站宣传帖 ↗</a></li>
+          <li><a href="https://server.feather.qzz.io" target="_blank" rel="noopener">Java 私服官网 ↗</a></li>
+        </ul>
+      </nav>
 
-            // 触摸滑动支持
-            let touchStartX = 0;
-            let touchEndX = 0;
+      <nav aria-labelledby="f-community">
+        <h4 id="f-community">社区</h4>
+        <ul>
+          <li><a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a></li>
+          <li><a href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">主群 674767893 ↗</a></li>
+          <li><a href="https://qm.qq.com/q/Htg4Q6XXUW" target="_blank" rel="noopener">Java 私服 785391389 ↗</a></li>
+          <li><span class="footer-plain">createtop@yeah.net</span></li>
+        </ul>
+      </nav>
 
-            slider.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-            }, { passive: true });
+      <nav aria-labelledby="f-about">
+        <h4 id="f-about">说明</h4>
+        <ul>
+          <li><a href="team.html">管理团队</a></li>
+          <li><a href="donate.html">赞助说明</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+        </ul>
+      </nav>
+    </div>
 
-            slider.addEventListener('touchend', (e) => {
-                touchEndX = e.changedTouches[0].screenX;
-                handleSwipe();
-            }, { passive: true });
+    <div class="footer-bottom">
+      <div class="footer-meta">
+        <span class="footer-clock">服务器已成立 <span class="footer-clock-time" data-uptime>—</span></span>
+        <span>© 2026 陆上彗星，由玩家维护</span>
+      </div>
+      <span>本站与 Mojang Studios 无关联</span>
+    </div>
+  </div>
+</footer>
 
-            function handleSwipe() {
-                const swipeThreshold = 50; // 滑动距离阈值
-                const diff = touchStartX - touchEndX;
-                if (Math.abs(diff) > swipeThreshold) {
-                    if (diff > 0) {
-                        // 向左滑动 -> 下一张
-                        nextSlide();
-                    } else {
-                        // 向右滑动 -> 上一张
-                        prevSlide();
-                    }
-                    resetAutoPlay(); // 手动滑动后重置定时器
-                }
-            }
+<div class="toast" role="status" aria-live="polite" data-toast></div>
 
-            // 监听轮播图容器是否进入视口
-            const galleryContainer = document.querySelector('.gallery-container');
-            if (galleryContainer) {
-                const observer = new IntersectionObserver((entries) => {
-                    entries.forEach(entry => {
-                        isVisible = entry.isIntersecting;
-                        resetAutoPlay();   // 可见性变化时重启轮播（根据当前状态决定是否启动）
-                    });
-                }, { threshold: 0.1 });
-                observer.observe(galleryContainer);
-
-                // 鼠标悬停时暂停轮播
-                galleryContainer.addEventListener('mouseenter', () => {
-                    isHovered = true;
-                    resetAutoPlay();      // 清除定时器，停止轮播
-                });
-                galleryContainer.addEventListener('mouseleave', () => {
-                    isHovered = false;
-                    resetAutoPlay();      // 若容器可见则恢复轮播
-                });
-            }
-
-            // 初始化显示
-            updateGallery();
-        }
-    </script>
+<script src="assets/js/app.js?v=mx60gyb1" defer></script>
 </body>
 </html>

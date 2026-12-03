@@ -1,0 +1,54 @@
+---
+title: 页面不存在 — Comet 陆上彗星
+description: 这个地址没有对应的页面。回首页，或者去文档站找你要的东西。
+css: pages.css
+base: /
+---
+<main id="main">
+
+  <section class="band notfound" aria-labelledby="notfound-title">
+    <div class="container notfound-grid">
+      <div class="notfound-copy">
+        <h1 class="page-title notfound-title" id="notfound-title">
+          这个区块<br><span class="accent">还没生成</span>
+        </h1>
+
+        <p class="notfound-quote" data-quote>🐮：别看了，这里什么都没有</p>
+
+        <div class="notfound-actions">
+          <a class="btn btn--lg btn--dark" href="index.html">
+            回首页
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          </a>
+          <a class="btn btn--lg btn--ghost" href="https://doc.mccomet.top" target="_blank" rel="noopener">去文档站 ↗</a>
+        </div>
+
+        <p class="notfound-note">这个地址返回 404，没有对应的页面。如果你是从旧站的书签过来的，路径可能已经变了。</p>
+      </div>
+
+      <figure class="notfound-photo">
+        <img src="assets/img/kongtou.png" alt="牛头人的红色哞菇头像" width="256" height="256">
+        <figcaption>Kongtou（牛头人）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* 牛头人的随机台词：旧站 404 的老传统，原样保留 */
+  (function () {
+    var quotes = [
+      "🐮：测你们码",
+      "🐮：发福利了",
+      "🐮：不用谢",
+      "🐮：为人民服务",
+      "🐮：＊你摩洛哥炒饼",
+      "🐮：雪豹闭嘴",
+      "🐮：我测试你的码，发配你到原神当星怒"
+    ];
+    var el = document.querySelector("[data-quote]");
+    if (!el) return;
+    el.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+  })();
+</script>

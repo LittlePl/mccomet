@@ -1,0 +1,497 @@
+/* ==========================================================================
+   pages.css — 内页版式（团队 / 开始游玩 / 玩法 … 共用）
+   ========================================================================== */
+
+/* ---------- 内页首屏 ---------- */
+
+.page-hero {
+  padding-top: calc(var(--nav-h) + clamp(2.75rem, 6vw, 4.5rem));
+  padding-bottom: 0;
+}
+
+/* 首屏后面的第一段，不要按整段留白算，否则空出一大片 */
+.page-hero + .band {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.page-title {
+  margin-top: 0;
+  font-size: clamp(2.4rem, 5.6vw, 3.9rem);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.page-lede {
+  margin-top: 1.5rem;
+  max-width: 36em;
+}
+
+/* 内页首屏原来也挂一条三列 dt/dd 面板，但页头文案里已经把同样的数字说了一遍，
+   面板只是把话再说一遍。删掉，让页头就剩标题和一句话。 */
+
+/* ---------- 名单 ---------- */
+
+/* 名单页的区块头比首页更需要留白：下面紧跟着第一条人员，挤在一起会分不清层级 */
+.sec-head--roomy {
+  margin-bottom: clamp(3rem, 6vw, 4.75rem);
+}
+
+.sec-head--roomy .t-h2 + .t-lead {
+  margin-top: 1.125rem;
+}
+
+.roster {
+  border-top: 1px solid var(--c-line);
+}
+
+.member {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 18px 20px;
+  padding: 34px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+/* 头像：真实头像压在上面，加载失败或没有 QQ 时露出字徽记 */
+.member-face {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--c-accent-tint);
+  color: var(--c-accent);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.member-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-body {
+  min-width: 0;
+}
+
+.member-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.member-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tag {
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  font-size: 0.6875rem;
+  line-height: 1.7;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+.tag--lead {
+  border-color: light-dark(rgba(44, 74, 139, 0.24), rgba(143, 169, 214, 0.28));
+  background: var(--c-accent-tint);
+  color: var(--c-accent);
+}
+
+/* 简介独占一整行，跟名字左对齐，把宽度用满 */
+.member-bio {
+  grid-column: 2;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--c-ink-2);
+}
+
+.member-bio p + p {
+  margin-top: 12px;
+}
+
+@media (min-width: 860px) {
+  .member {
+    gap: 16px 24px;
+    padding: 32px 0;
+  }
+}
+
+/* 手机上简介挤在头像右边只剩十几个字一行，不如放到头像下面独占整行 */
+@media (max-width: 620px) {
+  .member {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px 14px;
+  }
+
+  .member-face {
+    width: 48px;
+    height: 48px;
+    font-size: 1.125rem;
+  }
+
+  .member-bio {
+    grid-column: 1 / -1;
+  }
+}
+
+.roster-note {
+  margin-top: 26px;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+  max-width: 52em;
+}
+
+/* ---------- 卸任成员 ---------- */
+
+/* 历任者留在名单里，但降一档：名字退到次级色、日期用虚线标签。
+   头像不动——去色会把浅色头像洗成一块白，看着像加载失败。 */
+.member--former .member-name {
+  color: var(--c-ink-2);
+}
+
+.tag--past {
+  border-style: dashed;
+  color: var(--c-ink-3);
+}
+
+/* ---------- 404 ---------- */
+
+.notfound {
+  display: grid;
+  align-items: center;
+  min-height: 68vh;
+  padding-top: calc(var(--nav-h) + clamp(2.5rem, 6vw, 4.5rem));
+  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+}
+
+.notfound-grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .notfound-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.notfound-title {
+  margin-top: 0;
+}
+
+.notfound-quote {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid light-dark(rgba(44, 74, 139, 0.16), rgba(143, 169, 214, 0.22));
+  background: var(--c-accent-tint);
+  color: var(--c-accent);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.notfound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2rem;
+}
+
+.notfound-note {
+  margin-top: 1.25rem;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+}
+
+/* 照片：旧站是木框，这里换成同主题的纸质相片卡，保留"斜着别在页面上"的手感 */
+.notfound-photo {
+  justify-self: center;
+  /* 256 的像素头像放到 300 就开始糊，贴着原始尺寸来 */
+  width: min(260px, 66vw);
+  margin: 0;
+  padding: 12px 12px 0;
+  border: 1px solid var(--c-card-border);
+  border-radius: 8px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+  transform: rotate(-2.5deg);
+  transition:
+    transform 420ms var(--ease),
+    box-shadow 420ms var(--ease);
+}
+
+.notfound-photo:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+.notfound-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+
+.notfound-photo figcaption {
+  padding: 10px 2px 12px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--c-ink-3);
+}
+
+/* ---------- 赞助页 ---------- */
+
+.pay-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+  max-width: 620px;
+}
+
+@media (min-width: 560px) {
+  .pay-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pay-card {
+  margin: 0;
+  padding: 20px 20px 22px;
+  border: 1px solid var(--c-card-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  text-align: center;
+}
+
+.pay-card figcaption {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pay-card img {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  height: auto;
+  margin: 16px auto 0;
+  border-radius: 8px;
+}
+
+.pay-card p {
+  margin-top: 14px;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+}
+
+.pay-card p b {
+  font-weight: 500;
+  color: var(--c-ink-2);
+}
+
+/* 左边二维码，右边四步：并排能把这条色带用满，也省掉一大截空白 */
+.pay-layout {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 980px) {
+  .pay-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+}
+
+.pay-steps {
+  margin-top: 0;
+}
+
+.pay-layout .steps {
+  grid-template-columns: 1fr;
+  border-bottom: 0;
+}
+
+.pay-layout .step {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.pay-layout .step:last-child {
+  border-bottom: 0;
+}
+
+.pay-layout .step p {
+  max-width: 30em;
+}
+
+.pay-note {
+  margin-top: 2rem;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+}
+
+/* 三个档位并排成一行：三列等宽卡片，窄屏也保持一排，只收窄内边距 */
+.tier-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tier {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+
+.tier-name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tier-range {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-3);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .tier-list {
+    gap: 8px;
+  }
+
+  .tier {
+    padding: 12px;
+  }
+
+  .tier-name {
+    font-size: 0.875rem;
+  }
+
+  .tier-range {
+    font-size: 0.8125rem;
+  }
+}
+
+/* 再窄一点：三张卡仍要并排，只能把字号和内边距继续收，别让「钻石赞助者」折行 */
+@media (max-width: 420px) {
+  .tier-list {
+    gap: 6px;
+  }
+
+  .tier {
+    padding: 10px;
+  }
+
+  .tier-name {
+    font-size: 0.8125rem;
+  }
+
+  .tier-range {
+    font-size: 0.75rem;
+  }
+}
+
+.donor-list {
+  border-top: 1px solid var(--c-line);
+}
+
+/* 名单上方的三个数字：跟着列表走，不抢页头 */
+.donor-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin-top: 1.25rem;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+}
+
+.donor-summary span + span {
+  padding-left: 14px;
+  border-left: 1px solid var(--c-line);
+  margin-left: 14px;
+}
+
+.donor-summary b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--c-ink-2);
+}
+
+.donor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.donor-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.donor-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.donor-amt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-accent);
+  white-space: nowrap;
+}
+
+.donor-msg {
+  grid-column: 1;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+
+.donor-date {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.donor-empty {
+  padding: 28px 0;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-3);
+}
+
+.donor-empty a {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

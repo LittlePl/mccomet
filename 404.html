@@ -1,292 +1,215 @@
-<!DOCTYPE html>
-<html lang="zh">
+<!-- 由 src/build.mjs 生成，请改 src/ 下的文件后重新构建 -->
+<!doctype html>
+<html lang="zh-CN" class="no-js">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Comet 陆上彗星 - 网页不存在</title>
-    <link rel="icon" href="assets/images/logo.png" type="image/png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    <link rel="stylesheet" type="text/css" href="style.css">
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            font-family: 'Segoe UI', 'Arial', system-ui, sans-serif;
-            background-color: #9f0000;
-            background: radial-gradient(circle at 30% 10%, rgb(95, 0, 0), rgb(32, 0, 0));
-            color: #fff;
-            text-align: center;
-        }
-
-        .container {
-            position: relative;
-            height: 100vh;
-            overflow-x: hidden;
-        }
-
-        .content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 90%;
-            max-width: 520px;
-            padding: 0 10px;
-            box-sizing: border-box;
-        }
-
-        .img-container {
-            height: auto !important;
-            max-width: 250px;
-            width: auto;
-            margin: 0 auto 20px auto;
-            text-align: center;
-            transition: all 0.2s ease;
-        }
-
-        /* 复古相框核心样式 (模拟老式木框 + 卡纸衬边) */
-        .img-frame {
-            display: inline-block;
-            /* 相框整体背景为仿旧亚麻纸色 */
-            background: #ede0c8;
-            /* 内衬卡纸留白 (复古照片常见的白/米黄边框) */
-            padding: 14px 12px 18px 12px;
-            /* 木质主边框: 粗粝的深胡桃木色 */
-            border: 9px solid #6b3e1c;
-            border-radius: 6px;
-            /* 多重阴影: 外阴影营造悬挂感，内阴影增加浮雕复古感 */
-            box-shadow: 0 20px 28px -12px rgba(0, 0, 0, 0.5),
-                        0 0 0 2px rgba(230, 200, 140, 0.6) inset,
-                        0 0 0 4px rgba(90, 45, 20, 0.3) inset;
-            position: relative;
-            /* 让相框随图片宽度自然缩放 */
-            max-width: 100%;
-            box-sizing: border-box;
-            transition: transform 0.2s ease;
-        }
-
-        /* 增加复古细节：仿旧蚀刻纹理（伪元素增加质感） */
-        .img-frame::before {
-            content: "";
-            position: absolute;
-            top: 6px;
-            left: 6px;
-            right: 6px;
-            bottom: 6px;
-            border: 1px solid rgba(160, 100, 40, 0.45);
-            border-radius: 3px;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.7;
-        }
-
-        /* 增加轻微磨损点状噪点 (复古做旧) */
-        .img-frame::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: repeating-linear-gradient(45deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 6px);
-            pointer-events: none;
-            border-radius: 4px;
-        }
-
-        /* 图片本体: 完全自适应父容器宽度，保持比例，移除所有原有边框 */
-        .img-frame img {
-            display: block;
-            width: 100%;
-            height: auto;
-            margin: 0;
-            border: none !important;
-            box-shadow: none !important;
-            border-radius: 2px;
-            /* 柔和投影让图片与相框融合 */
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
-            transition: filter 0.2s;
-            /* 微微暖色复古调（可选，不影响主体） */
-            filter: brightness(1.01) contrast(1.02);
-        }
-
-        /* 增加相框悬浮微动效（优雅交互） */
-        .img-frame:hover {
-            transform: scale(1.01);
-            box-shadow: 0 24px 32px -14px rgba(0, 0, 0, 0.6),
-                        0 0 0 2px rgba(245, 220, 150, 0.8) inset,
-                        0 0 0 4px rgba(70, 35, 10, 0.4) inset;
-        }
-
-        /* 标题与文本复古风格增强 */
-        h1 {
-            font-size: 2.5em;
-            font-family: 'Minecraft', sans-serif;
-            margin-bottom: 10px;
-            letter-spacing: 2px;
-            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
-            font-weight: 700;
-            background: linear-gradient(135deg, #fff2cf, #ffd89a);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-        /* 回退纯色 */
-        @supports not (background-clip: text) {
-            h1 {
-                color: #ffecb3;
-                text-shadow: 2px 2px 0 #5a1e1e;
-            }
-        }
-
-        p {
-            font-size: 1.3rem;
-            background: rgba(0,0,0,0.45);
-            display: inline-block;
-            padding: 8px 20px;
-            border-radius: 40px;
-            backdrop-filter: blur(2px);
-            font-weight: 500;
-            letter-spacing: 1px;
-            margin-top: 5px;
-            margin-bottom: 20px;
-        }
-
-        /* 按钮复古风格 (与原设计系统协调) */
-        .btn-group {
-            margin: 25px auto 15px;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: #2c2118;
-            color: #f7e5c2;
-            text-decoration: none;
-            padding: 12px 28px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 50px;
-            transition: all 0.2s ease;
-            border: 1px solid #c9aa6f;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            backdrop-filter: blur(2px);
-        }
-        .btn i {
-            font-size: 1.2rem;
-            transition: transform 0.2s;
-        }
-        .btn:hover {
-            background: #4f2f1c;
-            color: #fff2df;
-            border-color: #e9c891;
-            transform: translateY(-3px);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
-        }
-        .btn:hover i {
-            transform: translateX(-4px);
-        }
-
-        /* 保留原始闪烁动画用于某些元素（可复用） */
-        .blink-text {
-            animation: blink 1.5s linear infinite;
-        }
-
-        .section-title-bg {
-            font-size: 20rem;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        @media (max-width: 768px) {
-            .section-title-bg {
-                font-size: 15rem;
-            }
-        }
-
-        /* 兼容小屏幕: 缩小相框最大宽度，保证布局舒适 */
-        @media (max-width: 560px) {
-            .section-title-bg {
-                font-size: 10rem;
-            }
-            .img-container {
-                max-width: 220px;
-            }
-            .img-frame {
-                padding: 10px 8px 14px 8px;
-                border-width: 7px;
-            }
-            h1 {
-                font-size: 2rem;
-            }
-            p {
-                font-size: 1rem;
-                padding: 6px 16px;
-            }
-            .btn {
-                padding: 8px 20px;
-                font-size: 1rem;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .img-container {
-                max-width: 180px;
-            }
-            .img-frame {
-                padding: 8px 6px 12px 6px;
-                border-width: 6px;
-            }
-            h1 {
-                font-size: 1.8rem;
-            }
-        }
-
-        /* 移除任何可能残留的旧图片边框干扰 */
-        .img-container img {
-            border: none !important;
-            box-shadow: none !important;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="content">
-            <div class="img-container">
-                <div class="img-frame">
-                    <img src="./assets/images/Kongtou.png" alt="复古破碎感插画" loading="lazy">
-                </div>
-            </div>
-            <h1>✦ 网页不存在！✦</h1>
-            <p id="random-quote">🐮</p>
-            <div class="btn-group">
-                <a href="index.html" class="btn btn-primary">
-                    <i class="fas fa-angle-left"></i> 带我回官网
-                </a>
-            </div>
-            <div class="section-title-bg">4 0 4</div>
-            <!-- 一点复古小点缀 (动态闪烁) -->
-            <div style="margin-top: 20px; font-size: 0.85rem; opacity: 0.7;">
-                <i class="fas fa-camera-retro"></i>  vintage frame · lost comet
-            </div>
-        </div>
-    </div>
-</body>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面不存在 — Comet 陆上彗星</title>
+<meta name="description" content="这个地址没有对应的页面。回首页，或者去文档站找你要的东西。">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" type="image/x-icon" href="favicon.ico?v=mx60gyb1" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png?v=mx60gyb1" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=mx60gyb1">
 <script>
-    const quotes = [
-        "🐮：测你们码",
-        "🐮：发福利了",
-        "🐮：不用谢",
-        "🐮：为人民服务",
-        "🐮：＊你摩洛哥炒饼",
-        "🐮：雪豹闭嘴",
-        "🐮：我测试你的码，发配你到原神当星怒",
-    ];
-    const randomIndex = Math.floor(Math.random() * quotes.length);
-    document.getElementById("random-quote").textContent = quotes[randomIndex];
+  /* 在首帧之前把配色定下来，否则深色用户会看到一闪的白 */
+  (function () {
+    try {
+      var p = localStorage.getItem("comet-theme") || "system";
+      document.documentElement.setAttribute("data-theme-pref", p);
+      if (p !== "system") document.documentElement.setAttribute("data-theme", p);
+    } catch (e) {}
+  })();
 </script>
+<link rel="preload" href="assets/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* 站内跳转的落地页：在首帧之前挂上淡入类，否则会先白一下再淡入。
+     标记由 app.js 在离开上一页时写入；原生 view-transition 的浏览器用不到。 */
+  (function () {
+    try {
+      if (sessionStorage.getItem("comet-nav-fade") !== "1") return;
+      sessionStorage.removeItem("comet-nav-fade");
+      document.documentElement.classList.add("is-page-entering");
+    } catch (e) {}
+  })();
+  /* 跨文档过渡的开关必须随 HTML 一起来：写在外部 CSS 里，Chrome 会在
+     落地页样式还没到位时就拍快照，等于没开。规则本身只有一行。 */
+  window.addEventListener("pagereveal", function (e) {
+    if (e.viewTransition) document.documentElement.classList.add("is-vt");
+  });
+</script>
+<style>
+  @view-transition {
+    navigation: auto;
+  }
+</style>
+<link rel="stylesheet" href="assets/css/tokens.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/base.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/components.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/pages.css?v=mx60gyb1">
+</head>
+<body data-since="2022-02-16">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="index.html" aria-label="陆上彗星 首页">
+      <img class="brand-mark" src="assets/img/logo.png?v=mx60gyb1" alt="" width="26" height="26" decoding="async">
+      <!-- 品牌字标（COMET），颜色见 tokens.css 的 --wm-* 变量；改图请改这个文件 -->
+<svg class="brand-word" viewBox="0 0 1024 251" aria-hidden="true" focusable="false"><defs><linearGradient id="wm-grad-nav" gradientUnits="userSpaceOnUse" x1="884.3" y1="106.5" x2="941" y2="95.1"><stop offset="0" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top-3)"/><stop offset="1" stop-color="var(--wm-top-3)"/></linearGradient></defs><path fill="var(--wm-shadow)" d="M100.5 41.1h101.2l4.1-22.1 9.5 27.9-3.9 21.8h-26.1l-.3-.9h-46.1l.4.9h-26.1l-25 108.1h-20.4zm174.4 41.7l5.9-41.7h50.6l-3.1 27.6h-40.1l-5.5 41zm237.3 1.4h-1.1l.6-43.1.7 27.6zm-1.8 45.1h53.1l-.8 26.2h-51.5zm51.1-60.6l.8-27.6.6 43.1h-1.2zm50.9 42.4h-49.2l-.3-26.9h51.8l6 142.4.9.1-2.6 24.2h-.9v.1h-.1zm80.2 20.6l.2-.8-1.6-19.3-.2.9-3.5-43.8-.1-.4.1-.3-.3-3.8 3.7-23.2 1 .1 3.8 44.5-.1.8 1.8 18.7 10.4 121.5-.5 2.4 1 .2-4.9 21.7h-.9v.1h-.1zm60-2.4h53l-8.1 26.2h-42zm-10.1-88.2h101.2l-8.8 27.6h-89.2zm-131.4-41.1l1.8 41.1h-3.3l-.6-13zm300.5 68.7v-.1h-.2l-.7-.3 12.1-27.2 39.6 185.5-13.6 24.4zm98.3 0h-29.8l-6.7-27.6h50.6zm-59.9 182.2h-1l-.1.1h-.1l12.3-22 .8.4zm-494.1.1v-.1h-1l-2.6-24.2 1-.1 6-142.4h51.8l-.4 26.9h-49.1zm-84.3 0h-.1v-.1h-1l-4.8-21.7.9-.2-.5-2.4 17.8-207.6.1.9 1.6-17.7 4 26.3-1.5 17.6.2.8zm-204-21.6l.9-.4 10.6 22h-.1v-.1h-1zm-.2-2.8l9.2-49.8 11.2 25.3-8.7 48.9z"/><path fill="var(--wm-gray)" d="M125.8 41.1h50.6l10.5 27.6h-49.2zm79.8-20.8l3.8-20.3 9.2 28.1-3.5 20.1zm69.1 63.9l3.1-21.8 7.6 27.2-2.9 21.5zm109.1-63.9l1.7-20.3 4.3 28.1-1.6 20.1zm79-20.3l2.1 28.1-.5 13h-3.3zm147.6 41.1h-.8l-.6-13 2.1-28.1.9 20.3zm73.7-13l4.3-28.1 3.5 41.1-4.4 27.6zm8.6 105l-1.8-22 4.7-26.9 1.9 22.3zm117.6-64.4h-49.1l6.6-27.6h50.6zm101.3 0h-49.1l-7.2-40.6 9.3-28.1 7.6 41.1h50.6zm73.7 0h-5.2l-6.7-27.6h25.3z"/><path fill="var(--wm-face)" d="M67.8 176.8h108.8l-9.2 49.8h-167.4l13.4-49.8v-.1l36.5-135.6.1-.1 11-41h148.4l-7.7 41.1h-101.2zm298.3 49.8h-167.3l8.4-49.8v-.1l23-135.6v-.1l7-41h148.3zm-34.7-185.5h-50.6l-6.1 43.1.7 2.3-12.7 89.3h10.9v.4l-.1.5h.1v.1h42.4zm81.9-41.1h49.5l-1.7 41.1h3.3 47.3v.2l-.6 42.9h-51.8l-6 142.4v1h-55.5l-.2-.9h-.1v-.1zm284.2 106.5l-1.9-22.3-3.7-43.2-3.5-41h148.4l6.9 41.1h-101.2l4.9 43.1h.1 51.7l6.4 45.1h-53l5.3 47.5h108.8l8.5 49.8h-167.4zm-21.1 120.1v.1h-.1l-.1.9h-55.5v-1l-6-142.4h-51.8l.6 45.1h-53.1l.7-45.1h51.8l-.6-43.1h50.6l-1.8-41.1h49.5zm246.4-185.5h-50.6l-7.6-41.1h148.3l11.1 41.1h-50.6l44.7 185.5h-55.7z"/><path fill="var(--wm-face-3)" d="M1.7 229h166.8l10.6 22h-162zm207.8 22l-9.7-22h166.8l5 22zm188-24.4h55.8l2.6 24.4h-54zm223.2 0h55.7l-4.4 24.4h-54zm253.5 2.4l-9.8 22h-162l4.9-22zm128.6 22h-54l12.3-22h55.6z"/><path fill="var(--wm-face-2)" d="M0 226.6h167.4l1.5 3.1h-166.7zm198.8 0h167.3l.7 3.1h-166.7zm198.7 0h55.8l.3 3.1h-55.5zm223.2 0h55.7l-.5 3.1h-55.6zm253.1 3.1h-166.7l.7-3.1h167.4zm88.6-3.1h55.7l-1.9 3.1h-55.6z"/><path fill="var(--wm-top-2)" d="M65.6 0h143.8l-3.8 20.3h-25l-4.2 20.8h-50.6l4.8-20.8h-25l-5.1 20.8h-45.8zm209.1 84.2h-25.9l3.4-21.8h25.6zm109.1-63.9h-25l-.2 1.3-1.9 19.5h-19l-.1 1.3h-6.3l2.5-22.1h-50.1l-2.9 20.8h-25.3l3.2-20.8h-20.3l3.4-20.3h143.7zm77.3 20.8h-25.3l1.1-20.8h-20.3l1.4-20.3h44.8zm24.7 21.3h-25.6l.9-21.3h25.3zm151.2-42.1h-20.3l-.9-20.3h44.8l2.9 41.1h-25.3zm4.8 86.2h26.2l1.6 22.8h-26.5zm81.9 0h-21.2l-2-22.3h21zm41.5-86.2h-25l2.3 20.8h-45.8l-3.6-41.1h143.7l3.4 20.3h-25l3.2 20.8h-50.6zm178.2 0h-25l4.4 20.8h-45.9l-7.7-41.1h143.7l5.5 20.3h-25l5.3 20.8h-25.3l5.1 21.3h-25.6zm14.5 63.9h25.9l5.4 22.3h-26.2z"/><path fill="url(#wm-grad-nav)" d="M864.6 0h6.2l7.7 41.1h-6.3zm58.2 41.1h6.3l40.2 185.5h-6.9z"/><path fill="var(--wm-top-3)" d="M50.3 39.8h6.3l-49.6 186.8h-7zm183.6-20.8h6.3l-34.5 207.6h-6.9zm97.5 22.1h6.3l-14.9 135.7h-6.8zm80.6-22.1h6.3l-13.8 207.6h-7zm99.1 65.2h6.4l-.4 45.1h-6.7zm51.2-43.1h6.3l.7 43.1h-6.4zm49.6-22.1h6.3l1 22.1h-6.3zm2.8 65.2h6.5l6.4 142.4h-6.9zm82.7 20.9h6.6l10.8 121.5h-7zm-5.6-65.3h6.3l4.1 45.8h-6.5z"/><path fill="var(--wm-top)" d="M61 0h6.2l-10.9 41.1h-6.4zm176.2 0h6.2l-3.4 20.3h-6.3zm176.1 0h6.2l-1.3 20.3h-6.3zm197.8 0h6.2l1 20.3h-6.3zm77.3 0h6.2l3.7 41.1h-6.4zm7.2 84.2h6.5l2 22.3h-6.6z"/></svg>
+
+    </a>
+
+    <ul class="nav-links">
+            <li><a href="team.html">玩家团体</a></li>
+      <li><a href="timeline.html">时间线</a></li>
+      <li><a href="donate.html">赞助支持</a></li>
+      <li><a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a></li>
+    </ul>
+
+    <div class="nav-end">
+      <div class="theme-switch">
+        <button class="theme-btn" type="button" aria-label="配色：跟随系统" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu" data-theme-btn>
+          <span class="theme-ico" aria-hidden="true">
+            <svg class="theme-ico-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" stroke-linecap="round"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
+            <svg class="theme-ico-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+            <svg class="theme-ico-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"/></svg>
+          </span>
+        </button>
+        <div class="theme-menu" id="theme-menu" role="group" aria-label="配色方案" hidden>
+          <button type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+          <button type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+        </div>
+      </div>
+      <a class="btn btn--sm btn--dark" href="404.html">加入服务器</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-sheet">
+        菜单
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-sheet" id="nav-sheet" hidden>
+        <a href="team.html">玩家团体</a>
+    <a href="timeline.html">时间线</a>
+    <a href="donate.html">赞助支持</a>
+    <a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a>
+    <div class="sheet-theme" role="group" aria-label="配色方案">
+      <span>配色</span>
+      <button type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="band notfound" aria-labelledby="notfound-title">
+    <div class="container notfound-grid">
+      <div class="notfound-copy">
+        <h1 class="page-title notfound-title" id="notfound-title">
+          这个区块<br><span class="accent">还没生成</span>
+        </h1>
+
+        <p class="notfound-quote" data-quote>🐮：别看了，这里什么都没有</p>
+
+        <div class="notfound-actions">
+          <a class="btn btn--lg btn--dark" href="index.html">
+            回首页
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          </a>
+          <a class="btn btn--lg btn--ghost" href="https://doc.mccomet.top" target="_blank" rel="noopener">去文档站 ↗</a>
+        </div>
+
+        <p class="notfound-note">这个地址返回 404，没有对应的页面。如果你是从旧站的书签过来的，路径可能已经变了。</p>
+      </div>
+
+      <figure class="notfound-photo">
+        <img src="assets/img/kongtou.png" alt="牛头人的红色哞菇头像" width="256" height="256">
+        <figcaption>Kongtou（牛头人）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* 牛头人的随机台词：旧站 404 的老传统，原样保留 */
+  (function () {
+    var quotes = [
+      "🐮：测你们码",
+      "🐮：发福利了",
+      "🐮：不用谢",
+      "🐮：为人民服务",
+      "🐮：＊你摩洛哥炒饼",
+      "🐮：雪豹闭嘴",
+      "🐮：我测试你的码，发配你到原神当星怒"
+    ];
+    var el = document.querySelector("[data-quote]");
+    if (!el) return;
+    el.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+  })();
+</script>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="陆上彗星 首页">
+          <img class="brand-mark" src="assets/img/logo.png?v=mx60gyb1" alt="" width="26" height="26" decoding="async">
+          <!-- 品牌字标（COMET），颜色见 tokens.css 的 --wm-* 变量；改图请改这个文件 -->
+<svg class="brand-word" viewBox="0 0 1024 251" aria-hidden="true" focusable="false"><defs><linearGradient id="wm-grad-footer" gradientUnits="userSpaceOnUse" x1="884.3" y1="106.5" x2="941" y2="95.1"><stop offset="0" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top-3)"/><stop offset="1" stop-color="var(--wm-top-3)"/></linearGradient></defs><path fill="var(--wm-shadow)" d="M100.5 41.1h101.2l4.1-22.1 9.5 27.9-3.9 21.8h-26.1l-.3-.9h-46.1l.4.9h-26.1l-25 108.1h-20.4zm174.4 41.7l5.9-41.7h50.6l-3.1 27.6h-40.1l-5.5 41zm237.3 1.4h-1.1l.6-43.1.7 27.6zm-1.8 45.1h53.1l-.8 26.2h-51.5zm51.1-60.6l.8-27.6.6 43.1h-1.2zm50.9 42.4h-49.2l-.3-26.9h51.8l6 142.4.9.1-2.6 24.2h-.9v.1h-.1zm80.2 20.6l.2-.8-1.6-19.3-.2.9-3.5-43.8-.1-.4.1-.3-.3-3.8 3.7-23.2 1 .1 3.8 44.5-.1.8 1.8 18.7 10.4 121.5-.5 2.4 1 .2-4.9 21.7h-.9v.1h-.1zm60-2.4h53l-8.1 26.2h-42zm-10.1-88.2h101.2l-8.8 27.6h-89.2zm-131.4-41.1l1.8 41.1h-3.3l-.6-13zm300.5 68.7v-.1h-.2l-.7-.3 12.1-27.2 39.6 185.5-13.6 24.4zm98.3 0h-29.8l-6.7-27.6h50.6zm-59.9 182.2h-1l-.1.1h-.1l12.3-22 .8.4zm-494.1.1v-.1h-1l-2.6-24.2 1-.1 6-142.4h51.8l-.4 26.9h-49.1zm-84.3 0h-.1v-.1h-1l-4.8-21.7.9-.2-.5-2.4 17.8-207.6.1.9 1.6-17.7 4 26.3-1.5 17.6.2.8zm-204-21.6l.9-.4 10.6 22h-.1v-.1h-1zm-.2-2.8l9.2-49.8 11.2 25.3-8.7 48.9z"/><path fill="var(--wm-gray)" d="M125.8 41.1h50.6l10.5 27.6h-49.2zm79.8-20.8l3.8-20.3 9.2 28.1-3.5 20.1zm69.1 63.9l3.1-21.8 7.6 27.2-2.9 21.5zm109.1-63.9l1.7-20.3 4.3 28.1-1.6 20.1zm79-20.3l2.1 28.1-.5 13h-3.3zm147.6 41.1h-.8l-.6-13 2.1-28.1.9 20.3zm73.7-13l4.3-28.1 3.5 41.1-4.4 27.6zm8.6 105l-1.8-22 4.7-26.9 1.9 22.3zm117.6-64.4h-49.1l6.6-27.6h50.6zm101.3 0h-49.1l-7.2-40.6 9.3-28.1 7.6 41.1h50.6zm73.7 0h-5.2l-6.7-27.6h25.3z"/><path fill="var(--wm-face)" d="M67.8 176.8h108.8l-9.2 49.8h-167.4l13.4-49.8v-.1l36.5-135.6.1-.1 11-41h148.4l-7.7 41.1h-101.2zm298.3 49.8h-167.3l8.4-49.8v-.1l23-135.6v-.1l7-41h148.3zm-34.7-185.5h-50.6l-6.1 43.1.7 2.3-12.7 89.3h10.9v.4l-.1.5h.1v.1h42.4zm81.9-41.1h49.5l-1.7 41.1h3.3 47.3v.2l-.6 42.9h-51.8l-6 142.4v1h-55.5l-.2-.9h-.1v-.1zm284.2 106.5l-1.9-22.3-3.7-43.2-3.5-41h148.4l6.9 41.1h-101.2l4.9 43.1h.1 51.7l6.4 45.1h-53l5.3 47.5h108.8l8.5 49.8h-167.4zm-21.1 120.1v.1h-.1l-.1.9h-55.5v-1l-6-142.4h-51.8l.6 45.1h-53.1l.7-45.1h51.8l-.6-43.1h50.6l-1.8-41.1h49.5zm246.4-185.5h-50.6l-7.6-41.1h148.3l11.1 41.1h-50.6l44.7 185.5h-55.7z"/><path fill="var(--wm-face-3)" d="M1.7 229h166.8l10.6 22h-162zm207.8 22l-9.7-22h166.8l5 22zm188-24.4h55.8l2.6 24.4h-54zm223.2 0h55.7l-4.4 24.4h-54zm253.5 2.4l-9.8 22h-162l4.9-22zm128.6 22h-54l12.3-22h55.6z"/><path fill="var(--wm-face-2)" d="M0 226.6h167.4l1.5 3.1h-166.7zm198.8 0h167.3l.7 3.1h-166.7zm198.7 0h55.8l.3 3.1h-55.5zm223.2 0h55.7l-.5 3.1h-55.6zm253.1 3.1h-166.7l.7-3.1h167.4zm88.6-3.1h55.7l-1.9 3.1h-55.6z"/><path fill="var(--wm-top-2)" d="M65.6 0h143.8l-3.8 20.3h-25l-4.2 20.8h-50.6l4.8-20.8h-25l-5.1 20.8h-45.8zm209.1 84.2h-25.9l3.4-21.8h25.6zm109.1-63.9h-25l-.2 1.3-1.9 19.5h-19l-.1 1.3h-6.3l2.5-22.1h-50.1l-2.9 20.8h-25.3l3.2-20.8h-20.3l3.4-20.3h143.7zm77.3 20.8h-25.3l1.1-20.8h-20.3l1.4-20.3h44.8zm24.7 21.3h-25.6l.9-21.3h25.3zm151.2-42.1h-20.3l-.9-20.3h44.8l2.9 41.1h-25.3zm4.8 86.2h26.2l1.6 22.8h-26.5zm81.9 0h-21.2l-2-22.3h21zm41.5-86.2h-25l2.3 20.8h-45.8l-3.6-41.1h143.7l3.4 20.3h-25l3.2 20.8h-50.6zm178.2 0h-25l4.4 20.8h-45.9l-7.7-41.1h143.7l5.5 20.3h-25l5.3 20.8h-25.3l5.1 21.3h-25.6zm14.5 63.9h25.9l5.4 22.3h-26.2z"/><path fill="url(#wm-grad-footer)" d="M864.6 0h6.2l7.7 41.1h-6.3zm58.2 41.1h6.3l40.2 185.5h-6.9z"/><path fill="var(--wm-top-3)" d="M50.3 39.8h6.3l-49.6 186.8h-7zm183.6-20.8h6.3l-34.5 207.6h-6.9zm97.5 22.1h6.3l-14.9 135.7h-6.8zm80.6-22.1h6.3l-13.8 207.6h-7zm99.1 65.2h6.4l-.4 45.1h-6.7zm51.2-43.1h6.3l.7 43.1h-6.4zm49.6-22.1h6.3l1 22.1h-6.3zm2.8 65.2h6.5l6.4 142.4h-6.9zm82.7 20.9h6.6l10.8 121.5h-7zm-5.6-65.3h6.3l4.1 45.8h-6.5z"/><path fill="var(--wm-top)" d="M61 0h6.2l-10.9 41.1h-6.4zm176.2 0h6.2l-3.4 20.3h-6.3zm176.1 0h6.2l-1.3 20.3h-6.3zm197.8 0h6.2l1 20.3h-6.3zm77.3 0h6.2l3.7 41.1h-6.4zm7.2 84.2h6.5l2 22.3h-6.6z"/></svg>
+
+        </a>
+        <p>四年，四张地图，人走了一批又回来一批。<br>
+          服务器还开着。Java 与基岩同服，四周目公测中。</p>
+      </div>
+
+      <nav aria-labelledby="f-site">
+        <h4 id="f-site">站点</h4>
+        <ul>
+          <li><a href="404.html">时间线</a></li>
+          <li><a href="https://klpbbs.com/thread-117741-1-1.html" target="_blank" rel="noopener">苦力怕论坛宣传帖 ↗</a></li>
+          <li><a href="https://www.minebbs.com/threads/comet.24000/" target="_blank" rel="noopener">MineBBS 宣传帖 ↗</a></li>
+          <li><a href="https://www.bilibili.com/opus/1171471653064933381" target="_blank" rel="noopener">B 站宣传帖 ↗</a></li>
+          <li><a href="https://server.feather.qzz.io" target="_blank" rel="noopener">Java 私服官网 ↗</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="f-community">
+        <h4 id="f-community">社区</h4>
+        <ul>
+          <li><a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a></li>
+          <li><a href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">主群 674767893 ↗</a></li>
+          <li><a href="https://qm.qq.com/q/Htg4Q6XXUW" target="_blank" rel="noopener">Java 私服 785391389 ↗</a></li>
+          <li><span class="footer-plain">createtop@yeah.net</span></li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="f-about">
+        <h4 id="f-about">说明</h4>
+        <ul>
+          <li><a href="team.html">管理团队</a></li>
+          <li><a href="donate.html">赞助说明</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-meta">
+        <span class="footer-clock">服务器已成立 <span class="footer-clock-time" data-uptime>—</span></span>
+        <span>© 2026 陆上彗星，由玩家维护</span>
+      </div>
+      <span>本站与 Mojang Studios 无关联</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+
+<script src="assets/js/app.js?v=mx60gyb1" defer></script>
+</body>
 </html>

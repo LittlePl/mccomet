@@ -1,0 +1,208 @@
+/* ==========================================================================
+   tokens.css — 设计变量的唯一真相
+   改主题只改这一个文件；后面的 base / components / pages 只消费变量。
+   ========================================================================== */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk-400.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  /* 只给 IP / 版本号用，见 typography 一节 */
+}
+
+:root {
+  /* 深浅两套色，用 light-dark() 写在同一行：由 color-scheme 决定取哪一边。
+     每个颜色先给一个浅色回退值，再给 light-dark()——不认识 light-dark 的
+     老浏览器只会丢掉第二行，拿到一套完整的浅色，而不是花屏。 */
+  color-scheme: light dark;
+
+  /* ---------- 颜色：一个强调色，其余全是中性灰阶 ---------- */
+  --c-bg: #fafafa;
+  --c-bg: light-dark(#fafafa, #0e1014);          /* 深色不用纯黑，留一点蓝 */
+  --c-surface: #ffffff;
+  --c-surface: light-dark(#ffffff, #16191f);
+  --c-tint: #f5f8ff;
+  --c-tint: light-dark(#f5f8ff, #171d29);
+  --c-ink: #0a0a0a;
+  --c-ink: light-dark(#0a0a0a, #ecedf1);
+  --c-ink-2: #52525b;
+  --c-ink-2: light-dark(#52525b, #a6aab6);
+  --c-ink-3: #71717a;
+  --c-ink-3: light-dark(#71717a, #7a7f8c);
+  --c-line: #ebebeb;
+  --c-line: light-dark(#ebebeb, #262a33);
+  --c-line-2: #d4d4d4;
+  --c-line-2: light-dark(#d4d4d4, #363b46);
+
+  /* 强调色：取服务器徽标底色 #2C4A8B 作为 500，向两侧推导出的色阶。
+     浅底 8.2:1；深底上原色只有 2.2:1，所以深色模式抬到 #8FA9D6（8.1:1）。 */
+  --navy-50: #f2f5fb;
+  --navy-100: #e4eaf5;
+  --navy-200: #c9d5e9;
+  --navy-300: #a2b6d6;
+  --navy-400: #7089b6;
+  --navy-500: #2c4a8b;   /* 徽标原色 */
+  --navy-600: #243c72;
+  --navy-700: #1b2e58;
+
+  --c-accent: #2c4a8b;
+  --c-accent: light-dark(#2c4a8b, #8fa9d6);
+  --c-accent-tint: #f2f5fb;
+  --c-accent-tint: light-dark(#f2f5fb, #1b2436);
+  --c-accent-soft: #7089b6;
+  --c-accent-soft: light-dark(#7089b6, #4a6394);
+  --c-on-accent: #ffffff;
+  --c-on-accent: light-dark(#ffffff, #0b0c0f);
+  --c-selection: #c9d5e9;
+  --c-selection: light-dark(#c9d5e9, #2a3a57);
+
+  /* 品牌字标（COMET 立体像素字，内联 svg，见 src/partials/wordmark.svg）：
+     浅色模式照原图取色；深色模式把深色侧面与灰面提亮，
+     否则侧面会糊进深色底，字看起来像缺了一块。 */
+  --wm-face: #779ada;
+  --wm-face: light-dark(#779ada, #8fa9d6);
+  --wm-face-2: #a2aad4;
+  --wm-face-2: light-dark(#a2aad4, #b3c2e2);
+  --wm-face-3: #3c4da5;
+  --wm-face-3: light-dark(#3c4da5, #6f83cf);
+  --wm-shadow: #2a364c;
+  --wm-shadow: light-dark(#2a364c, #5c6a87);
+  --wm-gray: #4a4c4e;
+  --wm-gray: light-dark(#4a4c4e, #8d93a0);
+  --wm-top: #eaedf0;
+  --wm-top-2: #d4dae0;
+  --wm-top-3: #bbcded;
+
+  /* 语义色，只在状态点 / 提示里出现 */
+  --c-ok: #047857;
+  --c-ok: light-dark(#047857, #34d399);
+  --c-warn: #b45309;
+  --c-warn: light-dark(#b45309, #fbbf24);
+  --c-danger: #dc2626;
+  --c-danger: light-dark(#dc2626, #f87171);
+
+  /* 黑带 CTA：浅色模式是黑底，深色模式改成一档抬起的灰蓝面板 */
+  --c-band: #0a0a0a;
+  --c-band: light-dark(#0a0a0a, #191d24);
+  --c-on-band: #ededed;
+  --c-on-band: light-dark(#ededed, #ecedf1);
+  --c-on-band-2: #a1a1aa;
+  --c-on-band-2: light-dark(#a1a1aa, #9ca3af);
+
+  /* 主按钮：浅色黑底白字，深色白底黑字（否则黑按钮会陷进深色背景） */
+  --c-solid: #0a0a0a;
+  --c-solid: light-dark(#0a0a0a, #ecedf1);
+  --c-on-solid: #ffffff;
+  --c-on-solid: light-dark(#ffffff, #0b0c0f);
+  --c-solid-hover: #26262a;
+  --c-solid-hover: light-dark(#26262a, #ffffff);
+
+  /* 零件的表面与描边 */
+  --c-card-border: #f0f0f0;
+  --c-card-border: light-dark(#f0f0f0, #262a33);
+  --c-card-border-hover: #e4e4e7;
+  --c-card-border-hover: light-dark(#e4e4e7, #323743);
+  --c-ghost-bg: #ffffff;
+  --c-ghost-bg: light-dark(#ffffff, #1a1e25);
+
+  /* 导航浮条 */
+  --c-nav-bg: rgba(255, 255, 255, 0.68);
+  --c-nav-bg: light-dark(rgba(255, 255, 255, 0.68), rgba(20, 23, 29, 0.74));
+  --c-nav-border: rgba(10, 10, 10, 0.06);
+  --c-nav-border: light-dark(rgba(10, 10, 10, 0.06), rgba(255, 255, 255, 0.08));
+
+  /* ---------- 字体 ---------- */
+  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+    "Source Han Sans SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
+    monospace;
+  --font-pixel: "Press Start 2P", var(--font-mono);
+
+  /* 中文走系统字体，不加载 webfont：一个子集 2–5 MB，首屏白屏不值 */
+  --fs-display: clamp(2.6rem, 6.2vw, 4.25rem);   /* 41 → 68 */
+  --fs-h2: clamp(1.75rem, 3.6vw, 2.25rem);       /* 28 → 36 */
+  --fs-h3: 1.0625rem;                             /* 17 */
+  --fs-lead: clamp(1.0625rem, 1.35vw, 1.1875rem); /* 17 → 19 */
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.75rem;
+
+  --lh-tight: 1.08;
+  --lh-heading: 1.25;
+  --lh-body: 1.625;
+
+  /* ---------- 间距 ---------- */
+  --gutter: 20px;
+  --container: 1120px;
+  --nav-h: 76px;              /* 导航展开态高度；滚动后收成 52px 的浮条 */
+  --nav-bar-h: var(--nav-h);  /* 当前实际条高，滚动后由 .is-stuck 改成 52 */
+  --band-pad: clamp(4rem, 8vw, 6.75rem);
+  --stack-1: 0.5rem;
+  --stack-2: 0.875rem;
+  --stack-3: 1.25rem;
+  --stack-4: 2rem;
+  --stack-5: 3rem;
+
+  /* ---------- 形状 ---------- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* 参考站的关键：层级靠底色，不靠阴影 */
+  --shadow-1: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --shadow-1: light-dark(0 1px 2px rgba(10, 10, 10, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5));
+  --shadow-2: 0 12px 32px -16px rgba(10, 10, 10, 0.18);
+  --shadow-2: light-dark(
+    0 12px 32px -16px rgba(10, 10, 10, 0.18),
+    0 12px 32px -16px rgba(0, 0, 0, 0.75)
+  );
+  --ring: 0 0 0 3px rgba(44, 74, 139, 0.2);
+  --ring: light-dark(0 0 0 3px rgba(44, 74, 139, 0.2), 0 0 0 3px rgba(143, 169, 214, 0.35));
+
+  /* ---------- 运动 ---------- */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-1: 150ms;
+  --dur-2: 240ms;
+  --dur-3: 520ms;
+}
+
+/* 显式选择时把 color-scheme 钉死，light-dark() 跟着切边；
+   没有 data-theme 时是 `light dark`，跟随系统。 */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 40px;
+  }
+}

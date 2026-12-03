@@ -1,0 +1,998 @@
+/* ==========================================================================
+   components.css — 跨页面复用的零件
+   ========================================================================== */
+
+/* ---------- 品牌标记 ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-size: 0.8125rem;
+  flex: none;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #05070c;
+  /* 图标本身是深色底，深色模式下加一圈极淡描边，免得连背景一起糊掉 */
+  box-shadow: 0 0 0 1px light-dark(rgba(10, 10, 10, 0.08), rgba(255, 255, 255, 0.14));
+}
+
+/* COMET 字标：内联 svg，高度按 26px 方标配重，宽度跟随比例 */
+.brand-word {
+  display: block;
+  flex: none;
+  height: 17px;
+  width: auto;
+}
+
+/* ---------- 导航：顶部通栏展开 → 滚动后收成浮空胶囊 ---------- */
+
+.nav-wrap {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  padding: 0 var(--gutter);
+  transition: padding var(--dur-3) var(--ease);
+}
+
+.nav {
+  /* 菜单要按「当前真实条高」定位，所以变量挂在 .nav 上，随收缩态一起变 */
+  --nav-bar-h: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--nav-h);
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    height var(--dur-3) var(--ease),
+    max-width var(--dur-3) var(--ease),
+    padding var(--dur-3) var(--ease),
+    border-radius var(--dur-3) var(--ease),
+    background-color var(--dur-3) var(--ease),
+    border-color var(--dur-3) var(--ease),
+    box-shadow var(--dur-3) var(--ease);
+}
+
+.is-stuck .nav-wrap {
+  padding: 10px 12px 0;
+}
+
+.is-stuck .nav {
+  --nav-bar-h: 52px;
+  height: 52px;
+  max-width: 1000px;
+  padding: 0 8px 0 20px;
+  border-radius: var(--r-pill);
+  background: var(--c-nav-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border-color: var(--c-nav-border);
+  /* 顶边一道高光，磨砂玻璃在纯色底上才有个"面"，不至于糊成一团 */
+  box-shadow:
+    var(--shadow-2),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08));
+}
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 22px;
+  margin-inline-start: auto;
+  font-size: var(--fs-sm);
+}
+
+.nav-links a {
+  color: var(--c-ink-2);
+  transition: color var(--dur-1) var(--ease);
+  position: relative;
+  padding-block: 6px;
+}
+
+.nav-links a:hover {
+  color: var(--c-ink);
+}
+
+.nav-links a[aria-current="page"] {
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
+.nav-links a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--c-accent);
+  border-radius: 2px;
+}
+
+.nav-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  background: var(--c-surface);
+}
+
+/* 320px 级别的窄屏：品牌字标让位给「加入服务器」和菜单，只留方标 */
+@media (max-width: 340px) {
+  .nav .brand-word {
+    display: none;
+  }
+}
+
+.nav-sheet {
+  width: min(var(--container), 100%);
+  margin: 8px auto 0;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+  transition: max-width var(--dur-3) var(--ease);
+}
+
+.is-stuck .nav-sheet {
+  max-width: 1000px;
+}
+
+.nav-sheet a {
+  display: block;
+  padding: 13px 14px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+
+.nav-sheet a:hover {
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+
+.nav-sheet[hidden] {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .nav {
+    height: 64px;
+    gap: 16px;
+  }
+
+  .nav-end {
+    gap: 6px;
+  }
+
+  .is-stuck .nav {
+    max-width: 100%;
+    height: 52px;
+  }
+}
+
+/* ---------- 配色切换 ---------- */
+
+.theme-switch {
+  position: relative;
+  display: none;
+}
+
+.theme-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  /* 常驻轮廓：没有它，这个按钮看起来像浮在导航里的一枚图标 */
+  border: 1px solid var(--c-line-2);
+  background: var(--c-ghost-bg);
+  color: var(--c-ink-2);
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.theme-btn:hover,
+.theme-btn[aria-expanded="true"] {
+  border-color: var(--c-ink-3);
+  background: light-dark(#f4f4f5, #1f242c);
+  color: var(--c-ink);
+}
+
+.theme-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* :where 把这行的优先级压到 0——否则 (0,1,1) 会压过下面的 .theme-ico-system，
+   结果是「跟随系统」状态下三个图标全被隐藏，按钮看起来是空的 */
+:where(.theme-ico) > svg {
+  display: none;
+}
+
+.theme-ico-system {
+  display: block;
+}
+
+html[data-theme-pref="light"] .theme-ico-system,
+html[data-theme-pref="dark"] .theme-ico-system {
+  display: none;
+}
+
+html[data-theme-pref="light"] .theme-ico-light,
+html[data-theme-pref="dark"] .theme-ico-dark {
+  display: block;
+}
+
+.theme-menu {
+  position: absolute;
+  right: 0;
+  /* 跟随「当前条高」而不是展开态高度：收缩后也稳定留 10px */
+  top: calc((var(--nav-bar-h) - 36px) / 2 + 46px);
+  width: 152px;
+  padding: 6px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line-2);
+  background: var(--c-surface);
+  box-shadow:
+    0 14px 36px -18px light-dark(rgba(10, 10, 10, 0.35), rgba(0, 0, 0, 0.8)),
+    0 2px 6px light-dark(rgba(10, 10, 10, 0.06), rgba(0, 0, 0, 0.4));
+  z-index: 20;
+  /* 从按钮正下方长出来：右边缘对齐按钮，原点就落在按钮中心 */
+  transform-origin: calc(100% - 18px) 0;
+}
+
+.theme-menu:not([hidden]) {
+  animation: theme-menu-in 170ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes theme-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.theme-menu[hidden] {
+  display: none;
+}
+
+.theme-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  transition:
+    background-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.theme-menu button:hover {
+  background: light-dark(#f4f4f5, #1b1f27);
+  color: var(--c-ink);
+}
+
+.theme-menu button[aria-pressed="true"] {
+  color: var(--c-accent);
+  background: var(--c-accent-tint);
+}
+
+.theme-menu button::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.theme-menu button[aria-pressed="true"]::after {
+  content: "";
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / 13px 13px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / 13px 13px no-repeat;
+}
+
+/* 手机端：导航里放不下，改到菜单面板里 */
+
+.sheet-theme {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 12px 6px 4px;
+  border-top: 1px solid var(--c-line);
+}
+
+.sheet-theme > span {
+  margin-right: auto;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--c-ink-3);
+}
+
+.sheet-theme button {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  font-size: var(--fs-xs);
+  color: var(--c-ink-2);
+  transition:
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease);
+}
+
+.sheet-theme button[aria-pressed="true"] {
+  border-color: var(--c-accent);
+  background: var(--c-accent-tint);
+  color: var(--c-accent);
+}
+
+@media (min-width: 900px) {
+  .theme-switch {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) {
+  .nav-links {
+    display: flex;
+  }
+
+  .nav-end {
+    margin-inline-start: 0;
+  }
+
+  .nav-toggle {
+    display: none;
+  }
+
+  .nav-sheet {
+    display: none !important;
+  }
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition:
+    transform var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--lg {
+  height: 56px;
+  padding: 0 28px;
+  font-size: var(--fs-body);
+}
+
+.btn--sm {
+  height: 40px;
+  padding: 0 18px;
+}
+
+.btn--dark {
+  background: var(--c-solid);
+  color: var(--c-on-solid);
+  border-color: var(--c-solid);
+}
+
+.btn--dark:hover {
+  background: var(--c-solid-hover);
+  border-color: var(--c-solid-hover);
+}
+
+.btn--ghost {
+  background: var(--c-ghost-bg);
+  color: var(--c-ink);
+  border-color: var(--c-line-2);
+}
+
+.btn--ghost:hover {
+  border-color: var(--c-ink-3);
+  background: var(--c-ghost-bg);
+}
+
+.btn--light {
+  /* 底色永远是白，所以文字框死成深色——不能跟着 --c-ink 翻面 */
+  background: #fff;
+  color: #0a0a0a;
+  border-color: #fff;
+}
+
+.btn--light:hover {
+  background: #ededed;
+  border-color: #ededed;
+}
+
+.btn--accent {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border-color: var(--c-accent);
+}
+
+.btn--accent:hover {
+  background: var(--navy-600);
+  border-color: var(--navy-600);
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* ---------- 徽章 / 状态点 ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--c-accent-tint);
+  color: var(--c-accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: 1px solid light-dark(rgba(44, 74, 139, 0.14), rgba(143, 169, 214, 0.2));
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-ok);
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+  flex: none;
+}
+
+/* ---------- 卡片 ---------- */
+
+.card {
+  position: relative;
+  padding: 26px 24px 28px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-card-border);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--c-card-border-hover);
+  box-shadow: var(--shadow-2);
+}
+
+.card .icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--c-accent-tint);
+  color: var(--c-accent);
+  margin-bottom: 18px;
+}
+
+.card .icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.card h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.card p {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  line-height: 1.6;
+}
+
+/* ---------- 声明清单 ---------- */
+
+/* 首页「这里有什么不一样」和赞助页「四件事」共用：
+   没有底色、没有圆角、没有悬浮上浮，只有一条顶部分隔线和一个 20px 图标。 */
+
+.claims {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.claim {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 22px 0 28px;
+  border-top: 1px solid var(--c-line);
+}
+
+/* 图标挂在左侧那条 30px 的小沟里，标题和正文在同一条竖线上 */
+.claim .icon {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--c-accent);
+}
+
+.claim .icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.claim h3 {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.claim p {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--c-ink-2);
+}
+
+@media (min-width: 620px) {
+  .claims {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 980px) {
+  .claims {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 赞助页的四项支出：桌面端争取一行放下 */
+.claims--four {
+  column-gap: clamp(1.25rem, 2.2vw, 2rem);
+}
+
+@media (min-width: 900px) {
+  .claims--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 引言 ---------- */
+
+.quote {
+  margin: 0;
+  padding: 18px 20px 18px 22px;
+  border-left: 2px solid var(--c-accent-soft);
+  background: var(--c-tint);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+
+.quote strong {
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
+/* ---------- 地址条 ---------- */
+
+.addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  max-width: 100%;
+}
+
+.addr code {
+  font-family: var(--font-pixel);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--c-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addr .btn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: var(--fs-xs);
+  flex: none;
+}
+
+/* ---------- FAQ ---------- */
+
+.faq {
+  border-top: 1px solid var(--c-line);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 4px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  transition: color var(--dur-1) var(--ease);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary:hover {
+  color: var(--c-accent);
+}
+
+.faq summary .plus {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.faq summary .plus::before,
+.faq summary .plus::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform var(--dur-2) var(--ease);
+}
+
+.faq summary .plus::after {
+  transform: rotate(90deg);
+}
+
+.faq details[open] summary .plus::after {
+  transform: rotate(0deg);
+}
+
+.faq .answer {
+  padding: 0 4px 24px;
+  max-width: 68ch;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+
+/* ---------- 媒体槽位（首屏视频位） ---------- */
+
+.media-slot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 70% at 30% 20%, light-dark(rgba(44, 74, 139, 0.18), rgba(58, 96, 168, 0.26)), transparent 70%),
+    radial-gradient(70% 60% at 80% 80%, light-dark(rgba(44, 74, 139, 0.1), rgba(58, 96, 168, 0.16)), transparent 70%),
+    light-dark(#eef2fa, #111828);
+  border: 1px solid light-dark(rgba(44, 74, 139, 0.1), rgba(143, 169, 214, 0.16));
+  display: grid;
+  place-items: center;
+}
+
+.media-slot video,
+.media-slot iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+.media-slot .media-hint {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 页脚 ---------- */
+
+.footer {
+  padding-block: 64px 32px;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+
+.footer-grid {
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 1fr;
+}
+
+.footer-brand p {
+  margin-top: 16px;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  max-width: 26em;
+}
+
+.footer h4 {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+  margin-bottom: 14px;
+}
+
+.footer li + li {
+  margin-top: 10px;
+}
+
+.footer li a {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  transition: color var(--dur-1) var(--ease);
+}
+
+/* 页脚里不可点的条目（比如只知道群号、没有链接的） */
+.footer-plain {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+
+.footer li a:hover {
+  color: var(--c-accent);
+}
+
+.footer-bottom {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--c-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  /* 左侧多了时钟，右侧说明贴底对齐，位置和原来一致 */
+  align-items: flex-end;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+}
+
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-clock-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+
+/* ---------- 提示条 ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 20px);
+  z-index: 300;
+  padding: 12px 18px;
+  border-radius: var(--r-pill);
+  background: var(--c-solid);
+  color: var(--c-on-solid);
+  font-size: var(--fs-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- CTA 带（首页与内页共用） ---------- */
+
+/* ---------- CTA ---------- */
+
+.cta .container {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.cta h2 {
+  color: var(--c-on-band);
+}
+
+.cta p {
+  margin-top: 0.875rem;
+  color: var(--c-on-band-2);
+  max-width: 32em;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta .addr {
+  background: light-dark(#141416, #111419);
+  border-color: light-dark(#27272a, #2a303a);
+}
+
+.cta .addr code {
+  color: var(--c-on-band);
+  font-size: 0.625rem;
+}
+
+@media (min-width: 980px) {
+  .cta .container {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+  }
+
+  .cta-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- 步骤（首页与赞助页共用） ---------- */
+
+/* ---------- 三步开玩 ---------- */
+
+.steps {
+  display: grid;
+  gap: 0;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--c-line);
+}
+
+.step {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.step .num {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--c-accent);
+}
+
+.step h3 {
+  margin-top: 10px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.step p {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  max-width: 34ch;
+}
+
+.step .addr {
+  margin-top: 14px;
+}
+
+/* 三步各自带一个动作按钮 */
+.step-action {
+  margin-top: 20px;
+}
+
+@media (min-width: 820px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .step {
+    border-bottom: 0;
+    padding: 28px 0 32px;
+  }
+}
+
+/* ---------- 区块标题 ---------- */
+
+.sec-head {
+  max-width: 44rem;
+  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.sec-head h2 + .t-lead {
+  margin-top: 0.875rem;
+}

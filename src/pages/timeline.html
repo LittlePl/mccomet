@@ -1,0 +1,2101 @@
+---
+title: 时间线 — Comet 陆上彗星
+description: 从 2022 年 2 月第一张地图开始，Comet 的四张地图、每一次转折，都按日期排在这里。
+css: timeline.css
+nav: bar
+---
+<!--
+  插图片的三种块，复制结构、换 URL 就能用（改完记得 node src/build.mjs）。
+
+  ① 单张主图 / 一组轮播图 —— 相框高度会按图自动调，横图竖图都不用管：
+  <figure class="tl-feature tl-reveal">
+    <div class="tl-frame">
+      <div class="tl-slides" data-carousel>
+        <div class="tl-slide is-on"><img src="图片URL" alt="说明" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+        <div class="tl-slide"><img src="图片URL" alt="说明" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+      </div>
+    </div>
+    <figcaption class="tl-feature-text">
+      <h3 class="tl-feature-title">2023年<span>8月</span></h3>
+      <div class="tl-text"><p>正文……</p></div>
+    </figcaption>
+  </figure>
+  · 只有一张时 data-carousel 也照写，脚本会因为「不足 2 张」而不启轮播，只当相框用。
+  · 相框按第一张图的比例自动选框形，比例下限锁在 3:4：竖图不会有更窄的框，
+    免得框比浏览器窗口还高、一屏看不全。想锁死比例就写 data-fit：
+    <figure class="tl-feature" data-fit="wide|square|portrait">（16:9 / 1:1 / 3:4）。
+  · 长截图（1:3 这类）放进去会缩成很窄的一条，建议改用 ② 的缩略图网格，
+    或者给 <img> 加 class="img-contain" 让它整张显示。
+
+  ② 多张聊天记录（长短截图都行）—— 缩略图网格，点开是能放大翻页的查看器：
+  <div class="tl-photos">
+    <button type="button" class="tl-photo" aria-label="聊天记录"><img src="图片URL" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+  </div>
+
+  ③ 挂在某条时间线上的配图，就在那条 <li> 的 .tl-body 里、.tl-card 之前放 ② 的网格。
+
+  暂时没图的条目，源码里留了一行「待补图：说明」的注释，位置就是将来插上面任一结构的地方；
+  大事件一律排成 ① 的 <figure>，还没拿到图时相框里放 .tl-plate 牌子，补图时把牌子整个换成
+  <div class="tl-slides" data-carousel>…</div> 就行，相框高度和歪斜姿态都不变。
+-->
+<main id="main">
+
+  <div class="tl" data-timeline>
+    <div class="tl-sky" aria-hidden="true">
+      <div class="tl-stars"></div>
+      <div class="tl-falling">
+        <span style="--x:6%;--s:14px;--d:23s;--y:0s;--c:#2c4a8b"></span>
+        <span style="--x:18%;--s:10px;--d:31s;--y:9s;--c:#8fa9d6"></span>
+        <span style="--x:27%;--s:18px;--d:41s;--y:3s;--c:#2f8f83"></span>
+        <span style="--x:38%;--s:12px;--d:27s;--y:14s;--c:#6b6b73"></span>
+        <span style="--x:49%;--s:16px;--d:37s;--y:6s;--c:#7a5ea8"></span>
+        <span style="--x:58%;--s:11px;--d:29s;--y:19s;--c:#8fa9d6"></span>
+        <span style="--x:66%;--s:20px;--d:47s;--y:1s;--c:#2c4a8b"></span>
+        <span style="--x:74%;--s:13px;--d:25s;--y:12s;--c:#b45a5a"></span>
+        <span style="--x:82%;--s:15px;--d:35s;--y:8s;--c:#6b6b73"></span>
+        <span style="--x:90%;--s:9px;--d:22s;--y:16s;--c:#8fa9d6"></span>
+        <span style="--x:96%;--s:17px;--d:39s;--y:4s;--c:#7a5ea8"></span>
+        <span style="--x:12%;--s:8px;--d:19s;--y:21s;--c:#2f8f83"></span>
+      </div>
+    </div>
+
+    <div class="container tl-head">
+      <h1 class="tl-title" id="tl-title">服务器<span>时间线</span></h1>
+      <p class="tl-lede">回顾我们一路走来的艰苦历程，看看 Comet 是如何一步步走到今天的。</p>
+      <div class="tl-note">
+        <h2 class="tl-note-title">看之前，先知道四件事</h2>
+        <ul>
+          <li>聊天记录截图中出现的用户头像，不代表其现在的头像；</li>
+          <li>点击图片可以看大图，左右方向键翻页，滚轮或双指捏合放大；</li>
+          <li>有些截图的拍摄日期不是当天，请注意；</li>
+          <li>本页图片很多，加载慢的话稍等一会儿、刷新一下，或者换个网络环境。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container tl-chapters">
+      <section class="tl-chapter tl-chapter--ct" aria-labelledby="ch-0">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-0">梦开始的地方</h2>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img src="https://img.mccomet.top/server/timeline/1796046803163.webp" alt="一周目存档封面" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796049086459.webp" alt="一周目存档截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796049048240.webp" alt="一周目存档截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796049086461.webp" alt="一周目存档截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796049048239.webp" alt="一周目存档截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796049086460.webp" alt="一周目存档截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796049048238.webp" alt="一周目存档截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2022年<span>2月16日</span></h3>
+            <div class="tl-text">
+              <p>这是一个平凡的一天，Yanda 偶然在B站刷到了一条免费开服视频，Yanda 对此很感兴趣，于是便走上了一条不归路……</p>
+              <p>与此同时，Yanda 的同学 Kongtou 得知了这个消息，他邀请了他在其他服务器结识的几个最好的朋友和一个同学，创建了一个服务器QQ群。</p>
+              <p>服务器的一周目存档也在这一天被创建，版本为1.18.10。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796048609354.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年2月16日</p>
+              </div>
+              <div class="tl-card">
+                <p>Yanda 正在研究资源包，实现游戏内唱片音乐的更换。这是后来服务器唱片包和其他服务器资源包的基础。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796046705410.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年2月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器诞生了她的第一个公告，公告由 Yanda 撰写，记录了服务器的IP、端口、服务器上线人数、服务器配置（磁盘、内存、双核）等信息。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="娱乐服务器开服公告"><img src="https://img.mccomet.top/server/timeline/1796046705409.webp" alt="娱乐服务器开服公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="娱乐服务器截图 - 躲猫猫"><img src="https://img.mccomet.top/server/timeline/1796050535051.webp" alt="娱乐服务器截图 - 躲猫猫" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="娱乐服务器截图 - 起床战争大厅"><img src="https://img.mccomet.top/server/timeline/1796050554689.webp" alt="娱乐服务器截图 - 起床战争大厅" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="娱乐服务器截图 - 躲猫猫：Yanda与🐮对话记录"><img src="https://img.mccomet.top/server/timeline/1796050575259.webp" alt="娱乐服务器截图 - 躲猫猫：Yanda与🐮对话记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年2月21日</p>
+              </div>
+              <div class="tl-card">
+                <p>Yanda 开设了另外一个服务器，是一个娱乐性服务器，主要使用网上的玩法性存档（如起床战争、躲猫猫等）。这个行为也意味着服务器以后可能会成为一个群组服务器。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="LiteLoaderBDS在MineBBS论坛上的页面（2022年5月）"><img src="https://img.mccomet.top/server/timeline/1796046705408.webp" alt="LiteLoaderBDS在MineBBS论坛上的页面（2022年5月）" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="增添插件支持公告"><img src="https://img.mccomet.top/server/timeline/1796046705411.webp" alt="增添插件支持公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年2月24日</p>
+              </div>
+              <div class="tl-card">
+                <p>Yanda 之前在网上了解到了 LiteLoaderBDS，知道了插件能为服务器带来很多的可能性之后，顿感兴奋，并在今天为服务器新增了插件支持。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796050861551.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796046705412.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年3月</p>
+              </div>
+              <div class="tl-card">
+                <p>由于服主需要上学，平日无法打理服务器，又因为该免费面板服在长时间无在线人数的情况下会自动关闭，因此服务器经历了一段时间的冷淡期。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--ct" aria-labelledby="ch-1">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-1">萌芽的生长</h2>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796051440080.png" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052253559.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052353125.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052377580.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052389038.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052398302.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052410491.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052432781.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052445369.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052460154.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052487054.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052522336.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052530983.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052539855.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052558734.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796052573502.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796051962976.webp" alt="Yanda 第一次使用行为日志" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2022年<span>4月</span></h3>
+            <div class="tl-text">
+              <p>Kongtou 当时也是其他服务器 MysteryGift （下称MG）的管理员，于是邀请了这个服务器的腐竹 Xiaoyou 和其他服务器的好友成鱼头到自己的服务器中，进行指导、宣传和担当技术支持。</p>
+              <p>Kongtou 和 Yanda 也在这段时间逐渐了解了VPS、面板、菜单、行为日志、反作弊、备份、云端黑名单这些开服工具和必备插件。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796052827472.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>Kongtou 决定为服务商付费，以使用能长期在线的服务器。此时服务器仍为面板服。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796052854358.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796052880179.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器的第一个兑换码横空出世。</p>
+                <p>同时，Kongtou 提出了一个当 OP 的要求：和他关系好的基本都给（必须对服务器很熟或者开服元老）。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="名场面"><img src="https://img.mccomet.top/server/timeline/1796052901874.webp" alt="名场面" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月19日</p>
+              </div>
+              <div class="tl-card">
+                <p>Kongtou 励志要成为全能腐竹。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796052918397.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796056077783.webp" alt="服务器徽标初代" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月20日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器有了一个名称：Create top（下称CT），由成鱼头提出，群头像也在此时被设计出来，由成鱼头设计。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796052469200.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月21日</p>
+              </div>
+              <div class="tl-card">
+                <p>Kongtou 预算吃紧，但与 Xiaoyou 和其他管理进行一段时间的讨论后，被VPS的自由性和可操作性深深吸引，决定下个月倾家荡产也要给服务器更换VPS。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796053080244.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月23日</p>
+              </div>
+              <div class="tl-card">
+                <p>在 Xiaoyou 的帮助下，服务器有了第一个域名：mc-create.top，由 Xiaoyou 帮忙注册。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796053100707.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796053111885.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年4月30日</p>
+              </div>
+              <div class="tl-card">
+                <p>Kongtou 宣布娱乐服务器在节假日限时开放，进入方法为在主服跨服进入。这也是后来我们开设群组服的基础。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img src="https://img.mccomet.top/server/timeline/1796053447641.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796053446326.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796053444756.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796053545843.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2022年<span>5月1日</span></h3>
+            <div class="tl-text">
+              <p>服务器由面板服更换为VPS，标志着 Create top 服务器正式成立。（远程桌面真的是太神奇了）</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="查看大图"><img src="https://img.mccomet.top/server/timeline/1796093532158.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年5月2日</p>
+              </div>
+              <div class="tl-card">
+                <p>Yanda 设计了一个排版，用来展示服务器唱片包所用的音乐。</p>
+                <p>往后的日子里，此唱片包也是在不断迭代更新之中。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--ct" aria-labelledby="ch-2">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-2">并不总是顺利</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796055278296.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796055377874.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796055390677.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年5月5日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器发生了第一次熊服事件，危及规模较大，出生点附近的建筑群均被炸毁或烧毁。</p>
+                <p>在 Xiaoyou 的帮助下，我们完善了日志和反作弊插件，并成功回档到了熊服的前一天。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796055488492.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796055594489.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796055634007.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796055694199.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年5月18日</p>
+              </div>
+              <div class="tl-card">
+                <p>MG 服主 Xiaoyou 宣布与CT解除一切合作关系。原因为我服一位管理在对方服务器进行破坏，并试图分裂玩家组织、破坏服务器玩家生态。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--ct" aria-labelledby="ch-3">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-3">立足、发展、不断探索</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091686729.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年5月29日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器管理 Yanda 创建了一个QQ频道。</p>
+                <p>由于频道支持富文本发帖，Yanda 考虑今后在频道发布公告。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091722897.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091745483.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年6月3日</p>
+              </div>
+              <div class="tl-card">
+                <p>这天服务器来了一位新成员。他是服务器现存最老公会的领主 xbh6661800 。与此同时……</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091843471.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091772229.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091877737.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091898133.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年6月3日</p>
+              </div>
+              <div class="tl-card">
+                <p>服主 Kongtou 正在收拾烂摊子，将之前退出的代理服主 Xiaoyou 极力挽回。</p>
+                <p>后续 Xiaoyou 将涉事管理的账号送上云黑，此事件暂时平息。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091928930.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796091970868.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796094886558.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年6月7日</p>
+              </div>
+              <div class="tl-card">
+                <p>FourWater，也是服务器后续管理的中坚力量，第一次进入服务器。</p>
+                <p>由于他对新玩家非常友好、时不时给新玩家建议、时间充裕，且有非常积极的管理服务器意向，他后来被 Kongtou 无条件选为了我们服务器的管理员。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796092005623.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年6月8日</p>
+              </div>
+              <div class="tl-card">
+                <p>服主 Kongtou 宣布服务器将成立 Java 服务器分支，版本为1.12.2纯生存。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796092136378.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年6月19日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器管理员 Yanda 面临了一个困境：服务器因为插件适配无法升级至最新版本，因此 Yanda 考虑如何照顾与补偿玩家。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796092286436.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年7月1日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器技术员 Yanda 尝试将服务器更新至最新版本（从1.18更新至1.19），历时三小时，最终成功无损更新。</p>
+                <p>这是 Yanda 第一次对服务端进行版本更新操作，Yanda 对本次升级感到非常兴奋。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796092314996.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="频道公告"><img  src="https://img.mccomet.top/server/timeline/1796092385908.webp" alt="频道公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年7月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>CT服务器管理层处理了一起服务器管理失职事件。</p>
+                <p>这是服务器第一次对管理员进行处罚，且如此严厉。涉事管理为服务器开服元老，也是服主的同学，该玩家现已离开服务器。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796098388417.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796098509724.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796098511749.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年7月、8月</p>
+              </div>
+              <div class="tl-card">
+                <p>随着东方智障（xbh6661800）、凯露酱（Axolotl3613）、润太祖（Honest man）、堀与宫村第一共和国主席（UsingUnicorn872）等一代活跃玩家在服务器的牵头活跃，和服务器广泛投放的宣传，服务器变得愈发热闹起来，新玩家越来越多，服务器设施越来越全面，存档也在持续膨胀。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img src="https://img.mccomet.top/server/timeline/1796092508875.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796092543159.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092569142.webp" alt="看Yanda操作" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796093595760.webp" alt="正尝试往服务器里加点美妙♂箫吟啸" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092661276.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796093157896.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092730329.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796053649148.webp" alt="新徽标的设计" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092830150.webp" alt="服务器频道截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092850866.webp" alt="试图在游戏内原神启动" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092870888.webp" alt="称号系统更新" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092890925.webp" alt="《嘎嘣脆》" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796092914581.webp" alt="频道公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796092933779.webp" alt="频道公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796092949749.webp" alt="仅剩的一张新手村截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2022年<span>8月</span></h3>
+            <div class="tl-text">
+              <p>服务器持续发布五月更新、六月更新、七月更新、八月更新，包括众多功能性插件和资源包的变化，服务器越来越完善，资源包提供的音频也越来越丰富。</p>
+              <p>Yanda 也在着手准备服务器主城，叫做新手村，里面包含许多功能性建筑，供玩家自主处理一些事务。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796093321653.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年8月12日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器BOT第一次在群聊中发送消息，这是后续服务器自助白名单系统和群服互通的基础。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="频道公告"><img src="https://img.mccomet.top/server/timeline/1796093405641.webp" alt="频道公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年8月13日</p>
+              </div>
+              <div class="tl-card">
+                <p>Create top 环境资源包实装，该资源包负责向服务器添加音频或修改游戏中的音频和部分材质。</p>
+                <p>同期服务器的鸡叫被改为了坤叫。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--ct" aria-labelledby="ch-4">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-4">晴天霹雳</h2>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093829361.webp" alt="出事后与服务商沟通的聊天记录截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093847568.webp" alt="出事后与服务商沟通的聊天记录截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093860029.webp" alt="出事后与服务商沟通的聊天记录截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093895688.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093914311.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093936802.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093974995.webp" alt="与服务商的聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796093993527.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796094011280.webp" alt="与服务商的聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2022年<span>8月17日</span></h3>
+            <div class="tl-text">
+              <p>这本是一个与平常无两样的小暑假。常日挂着远程桌面进行游戏的 Yanda 在悠闲地建设新手村时，突然收到远程桌面断开连接的消息，同时服务器也断开连接。重新连接很多次之后仍然连不上。</p>
+              <p>意识到事情不妙的 Yanda 第一时间与服务商沟通，得知是服务商升级机器，但并未通知到我们，导致以前服务器的所有数据永久消失，且无法挽回。这无疑给了我们一个很大的打击。</p>
+              <p>全体管理心如死灰，对服务商大失所望。整个后半月，服务器管理没有在群聊内发送过一条消息。<s>（实际上是开学了）</s></p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796094077805.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796094101577.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年8月22日</p>
+              </div>
+              <div class="tl-card">
+                <p>Xiaoyou 在得知服务器数据全部被写 0 这件事后，好心地为CT服务器提供临时性服务器，等到CT的管理员回来之后，这些数据全都归CT所有。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796094125381.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022月8月24日</p>
+              </div>
+              <div class="tl-card">
+                <p>一个服务器活跃玩家（堀与宫村第一共和国主席）公开吐槽服务器近来发生的事情，为自己这段时间在服务器的辛勤付出感到惋惜。<s>我们其实也想哭啊😭</s></p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年9月</p>
+              </div>
+              <div class="tl-card">
+                <p>一个惊喜的发现！Yanda 偶然发现自己的电脑上还存放着5月份服务器在升级测试资源包时拷贝下来的服务器存档。</p>
+                <p>在与 Kongtou 商量后，Yanda 决定在即将到来的一天半的中秋节假期中复活服务器。虽说插件全部要从0配置，但好在那段时间的经验不会丢。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796094277989.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796094335960.webp" alt="云盘界面" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796094363223.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796094383806.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796096103406.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2022年<span>9月10日</span></h3>
+            <div class="tl-text">
+              <p>经过一段时间的平息，管理层决定更换服务商（与MG服务器的服务商一致）重新开服。</p>
+              <p>终于迎来了一次节假日，管理历时一晚上加一上午的鏖战，凭着本地测试拷贝的存档，和论坛上的插件资源，服务器基本成功复活，但存档从8月份回退到了5月份，众多活跃玩家数据无力挽回，新手村计划也无限期搁置。</p>
+              <p>从此以后，服务器有了云端备份，Yanda 选用了当时不限速的阿里云盘作为存储媒介，不定期上传服务器存档。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+      </section>
+      <section class="tl-chapter tl-chapter--ct" aria-labelledby="ch-5">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-5">沉住气</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年9月11日</p>
+              </div>
+              <div class="tl-card">
+                <p>其他子服务器（如娱乐服务器）也渐渐开始恢复。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796095128013.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年9月28日</p>
+              </div>
+              <div class="tl-card">
+                <p>服主 Kongtou 突然宣布自己退学，并宣称自己将有更多时间管理服务器。这或许正是他人格转变的开端。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796095175472.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796095208864.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796095247539.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年10月12日</p>
+              </div>
+              <div class="tl-card">
+                <p>玩家们得知服主的状态后十分关心他的状况，纷纷热心询问后续安排与近况。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796095295880.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796094922201.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796108386177-348a4118de54fdcf48356ea2530ec894.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年11月</p>
+              </div>
+              <div class="tl-card">
+                <p>管理员 FourWater 开始为服务器投放宣传，主要通过在各个频道发布帖子的方式，非常卖力。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796095353581.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="投票"><img src="https://img.mccomet.top/server/timeline/1796095370828.webp" alt="投票" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年11月12日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器决定上线公会系统。彼时服务器涌现出许多公会团体，玩家活跃度也开始回暖。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796095494431.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796095543803.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2022年11月29日</p>
+              </div>
+              <div class="tl-card">
+                <p>因为服务器资源包，一个会长开始悄悄种下萌芽。又因为有了公会系统的辅助，服务器新晋公会《只因》开始迅速发展。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--mcg" aria-labelledby="ch-6">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-6">“友谊”的结盟</h2>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796095625366.webp" alt="服务商聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796095641638.webp" alt="服务商聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796095712587.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796095751872.webp" alt="MG服主与服务商的聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796095761605.webp" alt="MG服主与服务商的聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796095772866.webp" alt="MG服主与服务商的聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796095807545.webp" alt="合服公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796095884013.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796095959780.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796095997149.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796096337498.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796096337497.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2023年<span>1月7日</span></h3>
+            <div class="tl-text">
+              <p>时间转眼来到2023年的寒冬，可服务器却突然面临停服危机。起因为：在联系服务商续费时，服务商竟坐地起价，原先沟通好的一个月80突然变成了第一个月80，这让我们很是费解。由于我们的合作服务器 MG 和我们使用的是相同的服务商，据 Xiaoyou 说，此服务商还有过超开的迹象。</p>
+              <p>最终两服达成共识，强强合作，毅然决定合并服务器，并更换其他有资质的服务商，存档数据共享，由此 MyCreateGift 服务器（下称MCG）成立。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096591141.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096610644.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096626750.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月7日</p>
+              </div>
+              <div class="tl-card">
+                <p>面临停服危机，服务器群中的一个自建服务器的大佬主动提出为服务器贡献主机，Kongtou 封他为大股东。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796096671661.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796096690799.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月8日</p>
+              </div>
+              <div class="tl-card">
+                <p>经讨论，服主 Xiaoyou 宣布保留原 CT 的生存服务器存档，原CT服务器空岛将与原MG空岛耦合，且CT空岛将会停服。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796108109201-697620c840c4e3ac7116e1e7080a2af7.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796108386176-86e5cf4cbe83f33514ea564f0604c030.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796108173814-267df5dd5ea6032b04408f446c894b5c.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796108778842-bbceea9fd62789401954c6a8755ab6f7.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796108778843-7b4ed7217a347e9f386f051f3cde4f38.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月8日</p>
+              </div>
+              <div class="tl-card">
+                <p>一个新的子服务器 —— <b>MyCreateGift 污染世界</b>开服，由服务器玩家 AE 管理。这个服务器采用末日生存玩法，并融入枪械元素和科技元素，在服务器内爆火。玩家也可以来申请OP权限，积极参与建设。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="服务器头像"><img src="https://img.mccomet.top/server/timeline/1796096727458.webp" alt="服务器头像" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月9日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器的 Logo 被重新设计。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096763831.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="！？牛牛？！"><img src="https://img.mccomet.top/server/timeline/1796096797305.webp" alt="！？牛牛？！" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月12日</p>
+              </div>
+              <div class="tl-card">
+                <p>MCG服务器新开设了一个大厅服，这是通往其他服务器的枢纽。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096829463.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096848546.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796096867363.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="合照"><img src="https://img.mccomet.top/server/timeline/1796096890964.webp" alt="合照" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月15日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器管理层为庆祝 MG 服务器周年，在 MCG 服务器举办了周年庆活动，并诞生了服务器的第一个合照 —— 一周年合照。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796096974818.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796096974819.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="合照"><img src="https://img.mccomet.top/server/timeline/1796096974816.webp" alt="合照" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月22日</p>
+              </div>
+              <div class="tl-card">
+                <p>MCG 服务器新年合照在MCG大厅服拍摄。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097034086.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097058575.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月27日</p>
+              </div>
+              <div class="tl-card">
+                <p>Kongtou 第一次在服务器群聊发送“测你们码”，且以“@全体成员”形式发送，引起群内成员广泛讨论。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097083212.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097098478.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097111889.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月28日</p>
+              </div>
+              <div class="tl-card">
+                <p>一个新的服务器 —— 纷争势力服务器，计划在隔天开服，玩法类似于长期公会战。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097139790.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097161073.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097179001.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097193417.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月29日</p>
+              </div>
+              <div class="tl-card">
+                <p>纷争势力服务器还未开服，管理员 Kongtou 给一名玩家发放装备，然而却有人举报，事后这名被发装备的玩家在群内“自爆”，引起 Xiaoyou 注意。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--mcg" aria-labelledby="ch-7">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-7">反骨</h2>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099402456.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099404574.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099406195.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099407860.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099409253.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099410828.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099415758.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099417214.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099418547.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099420093.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099421825.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099423528.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099425609.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099427191.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099429127.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099430784.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099434125.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099437259.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099439161.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099442278.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099445537.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099447392.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099449246.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099451004.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099454081.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099455476.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099457073.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099458634.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099460381.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099463187.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099465355.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099467303.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099469778.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099472719.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099474358.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099476329.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099478179.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099479944.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099481411.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099482984.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099484770.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099486424.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099488909.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099490812.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099493107.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099495599.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img class="img-contain" src="https://img.mccomet.top/server/timeline/1796099497261.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2023年<span>1月31日</span></h3>
+            <div class="tl-text">
+              <p>因服务器内部矛盾，原MG服主 Xiaoyou 与管理层爆发冲突。事件源于CT管理 Kongtou 因误操作引发的风波——其在未开放的纷争势力服务器中向玩家发放装备之后，该玩家却在交流群内"自爆"并暗示管理滥用权限，迫使 Kongtou 为平息事态将其移出群聊。然而Xiaoyou非但未调查真相，反而借机发难，意图剥夺 Kongtou 管理权限，其"护短"姿态与独断作风令团队深感忧虑。</p>
+              <p>谈判中，以MG高管 Cheyi 为首的CT方代表，与 Z 等人据理力争，逐一揭露 Xiaoyou 架空原服主、篡改群名抹除CT印记、默许恶意举报等行径。面对"踩你脸上你还征求别人意见"的跋扈行为与"我授权给我自己"的荒诞操作，CT方始终秉持理性，以聊天记录为铁证，驳斥其"改名即换壳"的诡辩。当 Xiaoyou 最终以"我懒得"彻底摆烂时，CT方已完整收回服务器数据，宣告合作破裂。此役CT方以玩家利益为先、以程序正义为盾，在舆论与实质层面均赢得主动，为新服务器的独立运营奠定基石。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097737351.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097849684.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097858397.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796097867137.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796120210040-504dd124bc6698266a201f80b0e138d0.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年1月31日</p>
+              </div>
+              <div class="tl-card">
+                <p>冲突暂时平息后， Cheyi 号召当时CT和MG的大部分管理，包括 Kongtou 与 Yanda 在内的原班人马，成立了 Comet 陆上彗星服务器。随后各管理员主动在各自所负责的旧服务器群聊中发布入群公告，收留所有心酸老玩家。</p>
+                <p>新服仍然使用CT生存服的数据。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--comet" aria-labelledby="ch-8">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-8">走向正轨</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796121877230-c355d9413d97472903648a4988af3c17.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年2月</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 空岛服务器一周目开设。我们使用了全新的地图，插件层面基本没变。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796121977972-81c20bf377e7b28b7d394c6cd528ba09.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年3月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器对 MyCreateGift 生存服务器(原CT生存服务器)和 Comet 空岛服务器进行新版本适配和功能优化、部署，同时将服务器改名为 Comet 生存服务器。</p>
+                <p>管理层方面承诺玩家在MCG生存服务器的游戏数据不会丢失。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796103146737-41a45ffc8bf11bedba16a001bf71ed8d.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+              
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年4月30日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器负责人 Cheyi 对来自CT/MG/MCG的全体玩家发表声明，对前段时间发生的一系列事情公开致歉。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--comet" aria-labelledby="ch-9">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-9">蒸蒸日上</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="公告"><img src="https://img.mccomet.top/server/timeline/1796122169993-88ed7d56878a8194c687b8808ae04265.webp" alt="公告" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+              
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年6月21日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 的第一个活动兑换码发布。这个兑换码沿用了CT服务器时期的排版，但在此基础上又更进一步。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796122337169-c14d916c28d0aa758760cc665bf1881d.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796122420582-a831b53cb6b1c4e0ee16f23fa394d86c.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="聊天记录"><img src="https://img.mccomet.top/server/timeline/1796122379391-859eee64a702a11504dbbbd9646c8f64.webp" alt="聊天记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年7月3日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 服务器的第一个活动 —— <b>撕逼大会</b>顺利举办，众多玩家踊跃参加。</p>
+                <p>在不久的一周后，我们又举办了撕逼大会第二届。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-plate">
+              <p class="tl-plate-kicker">大事件</p>
+              <p class="tl-plate-title">枪战服开启试运行</p>
+              <p class="tl-plate-note">创作者团队同期成立</p>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2023年<span>7月24日</span></h3>
+            <div class="tl-text">
+              <p><strong>Comet 枪战服务器开启试运行，</strong>以“先锋测试”的姿态正式亮相。众多玩家踊跃参与到服务器的测试与建设当中，在大家一同打造的沙漠地图里尽情对战，欢声笑语不断，玩得不亦乐乎。</p>
+              <p><strong>同期 Comet 创作者团队正式成立</strong>，管理团队对此寄予愿景：该团队将来能在更广阔的平台与场景中创作出优秀内容，而不只局限于 Comet 服务器。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-slides" data-carousel>
+              <div class="tl-slide is-on"><img src="https://img.mccomet.top/server/timeline/1796105671928-1a0ff849798cded94b0e02f78fa7b8f0.webp" alt="朝歌国际机场编年史记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105671928-2d02144a3c7c767bc76860ec5d5b2356.webp" alt="朝歌国际机场编年史记录" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105689167-66da43a0c8bbd81795671fe37c08ec6a.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701762-50c046cf9f95a9edf245d81187bc2c23.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701763-ffdde1dfe9b8a1ec7c201ecee8606fcd.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701763-129062d51ef7359f1e87172d4d9593c0.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701763-b8023ea965de3b0267c0605edea6a5c2.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701764-b611b69f235d6dac967fc8204ae48fd5.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701764-ff5db8ef3a4272234d1b9e09e618ab4b.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701765-893cd82bb0e6ff2a3ff23df92dcb86db.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701765-9837d475d9dbd4d556d01833e0dd703e.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="tl-slide"><img src="https://img.mccomet.top/server/timeline/1796105701766-1f311f5dc7d33d1860395b593be5101f.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2023年<span>7月31日</span></h3>
+            <div class="tl-text">
+              <p><strong>Comet 服务器新的主城 —— 朝歌国际机场，正式竣工</strong>，由服务器首席建筑师 YanziHa0 主持。</p>
+              <p>机场耗费数百万个方块，正式完工投入使用。机场不单单是一个出生点、一个宏伟的建筑，更是所有建设人员辛苦与坚持的象征。</p>
+              <p>朝歌国际机场是 Comet 服务器最大单体建筑，同时也是最结构最复杂的单体建筑，象征着：建筑组的高水平和高效率，以实际行动和实际成果诠释了“以玩家体验为核心观念”中心思想。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年8月</p>
+              </div>
+              <div class="tl-card">
+                <p>机场周边建筑也纷纷落地。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="宣传海报"><img src="https://img.mccomet.top/server/timeline/1796123720595-dcfd822626e407c063965b45c4dee059.webp" alt="宣传海报" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="宣传海报"><img src="https://img.mccomet.top/server/timeline/1796123720595-775333668c274959930f9a621330e014.webp" alt="宣传海报" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="宣传海报"><img src="https://img.mccomet.top/server/timeline/1796123720595-de3424e4072d2c0d9237ca85632083a0.webp" alt="宣传海报" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="宣传海报"><img src="https://img.mccomet.top/server/timeline/1796123720595-dd45e55847683e614ebdea8e8c5b5e69.webp" alt="宣传海报" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年10月</p>
+              </div>
+              <div class="tl-card">
+                <p>在创作者团队的参与和支持下，枪战服陆续上线多个地图，包括仓库、遗迹、大桥、星球等。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <!-- 待补图：宣传贴公告、草稿 -->
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2023年10月11日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 的第一个宣传贴已在苦力怕论坛发布。全文由 Yanda 亲自操手，未借助任何AI。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2024年1月28日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 空岛服务器将更换周目，并承诺免费无条件为玩家提供空岛迁移服务。</p>
+                <p>在同一天，Comet 空岛服务器伴随着全新的主城，顺利进入二周目。与此同时，存档迁移也在进行中。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-photos">
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796123573761-431288e8b087c17d2923c2f3cbe815a6.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796123573760-eb57595ae757b28683d1845273726f25.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796123573760-1cb7068cce26fa75995b014e93986ad3.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+                <button type="button" class="tl-photo" aria-label="屏幕截图"><img src="https://img.mccomet.top/server/timeline/1796123573760-1107461872698c905cb2450453c56484.webp" alt="屏幕截图" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+              </div>
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2024年2月9日</p>
+              </div>
+              <div class="tl-card">
+                <p>伴随着爆竹声，<strong>Comet 炸炸炸服务器在除夕夜限时开放。</strong>这是自 Comet 时期以来开的第一个限时活动服务器。</p>
+                <p>该服务器使用和 Comet 生存服务器相同的存档，玩家可以在这里随意地做任何事情，包括但不限于使用TNT等行为，同时全员具有创造模式和OP权限。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2024年2月16日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 枪战服务器开创了“游戏玩法”这一纪元。</p>
+                <p>玩家在开始游戏前可自由选择地图支持的其他游戏模式，来获得和平常不一样的游戏体验。</p>
+                <p>第一个具备特殊游戏玩法的地图是“星球”。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2024年4月5日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 枪战服务器的“三地交融”地图上线。该地图是使用我的世界JAVA版的建筑模组制作，然后通过特殊手段导入到服务器存档中的。</p>
+                <p>该地图还带来了“死亡混战”这一新的游戏玩法。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--comet" aria-labelledby="ch-10">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-10">大展宏图</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年1月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器有了一个专属域名，并且在管理的孜孜申请下，域名顺利通过备案。这为丰富服务器的生态提供了无限可能。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年1月</p>
+              </div>
+              <div class="tl-card">
+                <p>由 Kongtou 主导的 Comet 模组服务器开始筹备。</p>
+                <p>Yanda 宣称此服务器将在策划上、设计上及玩法上别具匠心：服务器内容在保留原版元素的基础上，注入创新的玩法机制、独特的模组内容和友好的用户体验，将打破玩家对于专有服务器的刻板印象。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-plate">
+              <p class="tl-plate-kicker">大事件</p>
+              <p class="tl-plate-title">宣布更换周目</p>
+              <p class="tl-plate-note">二周目重启计划公布</p>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2025年<span>1月22日</span></h3>
+            <div class="tl-text">
+              <p><strong>服务器发布有关于更换周目的公告。</strong></p>
+              <p>随着原有游戏存档的规模持续膨胀以及大量玩家的退游，原存档已很难继续发展，积累的插件数据与残存琐事也越来越多，服务器总体压力呈现越来越大的趋势，为管理层的日常维护带来了很多压力，整体形势不容乐观，发展前景持续压榨。</p>
+              <p>为了接纳源源不断的新玩家，经过管理层深思熟虑及多方面综合考量，我们慎重决定：对服务器实施一次全面的重启，开启一个崭新的周期，并调整现有开服形式。</p>
+              <!-- 待补链接：重启计划纲要 -->
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <!-- 待补图：新档出生点生物群系投票 -->
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年1月22日</p>
+              </div>
+              <div class="tl-card">
+                <p>Kongtou 发布了一个投票，主题为新档出生点生物群系选择投票。看着所有选项的开局条件均很苛刻，众多玩家对此感到唏嘘。</p>
+                <p>最终玩家们投票选出了“雪原”。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-plate">
+              <p class="tl-plate-kicker">大事件</p>
+              <p class="tl-plate-title">二周目正式启动</p>
+              <p class="tl-plate-note">一周目存档 1078 天完结</p>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2025年<span>1月29日</span></h3>
+            <div class="tl-text">
+              <p><strong>Comet 服务器二周目，伴随着管理组向光而行的新的希望，正式启动。</strong></p>
+              <p>在本周目中，管理组做出了一个大胆的决定：<strong>不开启死亡不掉落</strong>。管理组认为这是游戏不开启作弊的真实形态，计划以后重点宣传这一点，并希望玩家们能更投入地进行游戏。</p>
+              <p>今后，服务器也将确立一个明确的生命周期规则：<strong>存档每年更换一次。</strong></p>
+              <p>至此，陪伴了我们 1078 天（2022.2.16 ~ 2025.1.29）、见证了数百名玩家的欢笑与汗水、融合了众多管理的辛酸与无奈、一路跌跌撞撞历经坎坷，但却顽强且奇迹般地走到今天的生存服一周目存档，正式完结。</p>
+              <p>完结撒花！</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年1月29日</p>
+              </div>
+              <div class="tl-card">
+                <p>Comet 空岛服务器也进入下个周目（三周目），Comet 枪战服务器仍然保持正常运行。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年1月30日</p>
+              </div>
+              <div class="tl-card">
+                <p><strong>服务器文档站成立。</strong>我们的愿景是：让玩家了解服务器时有迹可循，在游玩中遇到任何问题，都可以随时前来查阅资料。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年2月</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器二周目宣传帖在苦力怕论坛发布。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <!-- 待补图：置顶公告、制作过程截图。图到位后把 .tl-plate 换成 .tl-slides -->
+            <div class="tl-plate">
+              <p class="tl-plate-kicker">大事件</p>
+              <p class="tl-plate-title">宣传片计划启动</p>
+              <p class="tl-plate-note">导出存档到 Java 版拍摄</p>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2025年<span>4月27日</span></h3>
+            <div class="tl-text">
+              <p><strong>Yanda 宣布启动服务器宣传片计划</strong>，号召玩家主动参与进来（提供皮肤）。</p>
+              <p>本次宣传片拍摄我们创新性地导出服务器存档到 Java 版中，使用 Mod 作为拍摄工具。全程采用玩家扮演的形式，由我们来模拟玩家操作，不需要真实玩家参与活动，这样可以大大提升拍摄的灵活性，以及给我们提供剧情构思上的空间。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <!-- 待补图：视频剧本 -->
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年6月14日</p>
+              </div>
+              <div class="tl-card">
+                <p>在 Yanda 的不断努力下，服务器宣传片已基本完成。</p>
+                <p>视频剧本被存放至群文件中。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年6月17日</p>
+              </div>
+              <div class="tl-card">
+                <p>由 Yanda 自主设计、拍摄的服务器宣传片现已发布至B站。导演 Yanda 和 xbh6661800 对该宣传片寄予很大的愿景，期待玩家数量和视频播放量井喷式增长。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--comet" aria-labelledby="ch-11">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-11">熬。</h2>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年6月18日</p>
+              </div>
+              <div class="tl-card">
+                <p>宣传片已发布一天，然而流量表现并不好。这段时间播放量几乎没有明显增长，只有惨淡的数百，且在群内大力推广的情况下，还是几乎没有互动数据（如点赞、投币和转发）。</p>
+                <p>这让 Yanda 感到特别失望和生气。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年7月</p>
+              </div>
+              <div class="tl-card">
+                <p>Yanda 怒砸100用于视频推广，结果视频数据不规则地上去了（播放量与点赞量比例接近 2:1），被吸引来玩服务器的玩家几乎没几个。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年8月7日</p>
+              </div>
+              <div class="tl-card">
+                <p>为了让存档发挥其最后的价值，Comet 生存服务器一周目存档开放下载，限时 7 天。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年8月20日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器玩家人数在今天达到上限。这是 Comet 服务器首次满员，但也引起了管理团队思考：其中的大部分玩家，在这次满员之后均未出现。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年9月、10月</p>
+              </div>
+              <div class="tl-card">
+                <p>暑假过后，服务器月活几乎为0，且服务器宣传片的表现始终惨淡，这加剧了管理员对服务器的不满。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年11月18日</p>
+              </div>
+              <div class="tl-card">
+                <p>怀着对服务器月活极度不满的心情，Yanda 发布了一个运营调整公告。</p>
+                <p><strong>随着公告的发布，Comet 枪战服务器正式宣告死亡。</strong>这个在开服之初极为热闹、融合了众多核心创作者的心血、曾被管理团队寄予厚望的服务器，终究是向现实低下了头。</p>
+                <p>同期，Comet 创作者团队已长期沉寂、再无实质性产出，现正式宣布解散。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年12月4日</p>
+              </div>
+              <div class="tl-card">
+                <p>受限于管理组运营成本压力、CDN 服务到期，加之玩家活跃度持续低迷，继续维持额外服务只会徒增消耗、得不偿失。因此管理组正式关闭了 Comet 服务器官网，以此为戒。</p>
+                <p>同时 Yanda 表示，Comet 服务器暂时不会因此关闭，且后续所有技术支持都将回归最稳妥的老办法，即玩家之间或与管理员直接在 QQ 交流群内沟通，今后不会再提供任何额外的平台。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2025年12月20日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器文档站终于也正式永久停止对外服务了。</p>
+                <p>服务器域名也放弃交费，进入赎回期。</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+      <section class="tl-chapter tl-chapter--comet" aria-labelledby="ch-12">
+
+        <h2 class="tl-chapter-title tl-reveal" id="ch-12">新的未来？</h2>
+
+        <figure class="tl-feature tl-reveal">
+          <div class="tl-frame">
+            <div class="tl-plate">
+              <p class="tl-plate-kicker">大事件</p>
+              <p class="tl-plate-title">管理层重大变动</p>
+              <p class="tl-plate-note">Cheyi 离职，职务由 Yanda 接手</p>
+            </div>
+          </div>
+          <figcaption class="tl-feature-text">
+            <h3 class="tl-feature-title">2026年<span>1月29日</span></h3>
+            <div class="tl-text">
+              <p><strong>管理层发生重大变动。</strong>原团队负责人 Cheyi，由于服务器发展方向与其未来规划不符，主动向我们提出离职申请。今后其所有职务将由 Yanda 接手。</p>
+              <p>即便如此，Cheyi 仍然愿意为服务器贡献一份力量。目前其仍活跃在 Comet，并负责玩家纠纷之间的调解，为我们帮了不少忙。</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <ol class="tl-list">
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年1月30日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器更换机器。为追求更好的人数表现，处理器随之升级，但内存大小下降。</p>
+                <p>Yanda 与 Cheyi 顺利完成数据交接。其余服务器（空岛、模组）受限于服务器内存，为生存服让路，暂时关服，恢复时间另行通知。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <!-- 待补图：三周目出生点 -->
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年2月2日</p>
+              </div>
+              <div class="tl-card">
+                <p><strong>Comet 生存服务器三周目开服。</strong></p>
+                <p>按照惯例，一个新的出生点生物群系玩家投票被发起，因此新服的出生点设置在了深黑古城。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <!-- 待补图：三周目宣传帖片段 -->
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年2月8日</p>
+              </div>
+              <div class="tl-card">
+                <p>服务器三周目宣传帖在苦力怕论坛发布。此次帖子我们大量运用对仗句式，希望能引起更多玩家的兴趣。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年2月</p>
+              </div>
+              <div class="tl-card">
+                <p>经过长时间的沉淀和思考，服务器负责人 Yanda 决定重新为服务器拍摄宣传片。想到过去如此投入和用心的作品表现却和预期大相径庭，于是 Yanda 这次选择了摆烂，不注重质量，以数量取胜。</p>
+                <p>平时随便在服务器里录几个自己生存的镜头，配上服务器介绍解说，随便发发草草了事，既省事还不愁流量不好。</p>
+                <p>结果发布的视频流量却出奇的好。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年2月13日</p>
+              </div>
+              <div class="tl-card">
+                <p>Java 私服，这个之前一直默默和其他 Comet 服务器运行在一起的 Java 版服务器，如今随着服务器内一名玩家的开服理想，换了一种方式“复活”了。</p>
+                <p>同期，Yanda 持续为服务器搜罗各类实用插件，依托插件与模组混合端的架构，搭载了众多休闲娱乐向模组，一手打造出全新的 <strong>Java 私服 2.0</strong>。</p>
+                <p>同时精心优化客户端整合包，使其足够轻量化，即便在手机上也能流畅运行。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年3月</p>
+              </div>
+              <div class="tl-card">
+                <p>在 Yanda 发布的十几支视频里，有一条视频意外得到了B站的不断推流。短短一个月，此视频播放量上涨 2000 多，吸引了至少 200 名玩家来到我们服务器。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--r tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年3月</p>
+              </div>
+              <div class="tl-card">
+                <p>但随之而来的是鱼龙混杂的用户和参差不齐的玩家质量。在这一个月里，服务器发生了不少熊服、偷盗等违规事件，不少玩家因此被劝退。</p>
+                <p>服务器管理在这段时间始终忙于其他事情，没空管理服务器，如今见其惨状，终于出手阻止，结合玩家反馈和服务器日志，将几名玩家送上了云黑。</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="tl-item tl-item--l tl-reveal">
+            <div class="tl-body">
+              <div class="tl-flagline">
+                <span class="tl-node" aria-hidden="true"></span>
+                <p class="tl-flag">2026年4月6日</p>
+              </div>
+              <div class="tl-card">
+                <p>上个月招来的玩家质量如此参差不齐，引起服务器管理团队思考：现有服务器规则全都零散在群公告中，玩家不好查阅，服务器急需确切且方便管理与查阅的管理条例。因此，<strong>Comet 文档站伴随着新的网站框架复活了，且焕然一新。</strong></p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+
+      </section>
+    </div>
+
+    <div class="container tl-end">
+      <h2 class="tl-end-title">我们的愿景</h2>
+      <ul class="tl-end-wishes">
+        <li>越来越多的忠实玩家</li>
+        <li>十年内升级为物理机</li>
+        <li>遇到更多志同道合的人</li>
+      </ul>
+      <p class="tl-end-note">故事还在继续。Comet 目送了一代人的离去，也见证了一代人的成长。四周目的记录，等我们共同见证。</p>
+      <p class="tl-end-date">2026.4.23</p>
+      <a class="tl-back" href="index.html">回首页</a>
+    </div>
+
+    <!-- 收尾插画：故事讲到 2026 年 4 月为止，雪原上的营地还亮着。
+         上缘全透明，由 o-sky 的渐变把上面的星星一层层盖掉，最底下一行贴着页脚。
+         明度只分三层：天（偏亮）→ 地面（一片深）→ 篝火（唯一的亮）。 -->
+    <div class="tl-outro">
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" role="img"
+           aria-label="雪原上的营地：两位玩家围着篝火站着，另一个人在还没砌完的墙边搬木板，旁边一盏灯笼立在铁砧上">
+        <defs>
+          <linearGradient id="o-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0c1020" stop-opacity="0"/>
+            <stop offset=".06" stop-color="#0c1020" stop-opacity=".4"/>
+            <stop offset=".13" stop-color="#0c1020" stop-opacity=".85"/>
+            <stop offset=".19" stop-color="#0c1020" stop-opacity=".98"/>
+            <stop offset=".26" stop-color="#0b0f1e"/>
+            <stop offset=".38" stop-color="#111a33"/>
+            <stop offset=".47" stop-color="#1b2445"/>
+            <stop offset=".53" stop-color="#28325a"/>
+            <stop offset="1" stop-color="#28325a"/>
+          </linearGradient>
+
+          <radialGradient id="o-dawn" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#93a5d4" stop-opacity=".3"/>
+            <stop offset=".45" stop-color="#55638f" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#28325a" stop-opacity="0"/>
+          </radialGradient>
+
+          <radialGradient id="o-fire" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffdfb0" stop-opacity=".8"/>
+            <stop offset=".26" stop-color="#f0a050" stop-opacity=".52"/>
+            <stop offset=".6" stop-color="#b4661f" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#7a3f16" stop-opacity="0"/>
+          </radialGradient>
+
+          <linearGradient id="o-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#131b30"/>
+            <stop offset=".25" stop-color="#0d1324"/>
+            <stop offset="1" stop-color="#06090f"/>
+          </linearGradient>
+
+          <!-- 一棵云杉：底座在原点，往上 82 个单位。整棵是剪影，只靠轮廓说话 -->
+          <g id="o-pine">
+            <rect x="-3" y="-22" width="7" height="22"/>
+            <rect x="-26" y="-36" width="52" height="16"/>
+            <rect x="-21" y="-49" width="43" height="14"/>
+            <rect x="-15" y="-61" width="32" height="13"/>
+            <rect x="-9" y="-72" width="20" height="12"/>
+            <rect x="-3" y="-82" width="7" height="11"/>
+          </g>
+
+          <!-- 一个玩家：脚在原点，朝右站着，84 高。头比肩窄、两腿分开，
+               远看才有「人」的轮廓；朝火的一侧留一道暖边。 -->
+          <g id="o-player">
+            <rect x="-12" y="-30" width="10" height="30" fill="#05080f"/>
+            <rect x="2" y="-30" width="10" height="30" fill="#05080f"/>
+            <rect x="-15" y="-62" width="30" height="33" fill="#05080f"/>
+            <rect x="15" y="-58" width="7" height="26" fill="#05080f" rx="2"/>
+            <rect x="-11" y="-84" width="22" height="23" fill="#05080f"/>
+            <g fill="#e0a05e" opacity=".5">
+              <rect x="12" y="-84" width="3" height="23"/>
+              <rect x="12" y="-62" width="3" height="33"/>
+            </g>
+          </g>
+
+          <!-- 举火把的那一个：同一副身板，但胳膊从肩膀往上折出去，手在头的高度。
+               胳膊分两段、往外错开，是为了在手臂和脑袋之间留一道背景缝——
+               纯黑剪影里，手臂和头糊在一起就认不出「举」这个动作。 -->
+          <g id="o-player-torch">
+            <rect x="-12" y="-30" width="10" height="30" fill="#05080f"/>
+            <rect x="2" y="-30" width="10" height="30" fill="#05080f"/>
+            <rect x="-15" y="-62" width="30" height="33" fill="#05080f"/>
+            <rect x="-11" y="-84" width="22" height="23" fill="#05080f"/>
+            <rect x="14" y="-78" width="10" height="16" fill="#05080f"/>
+            <rect x="17" y="-96" width="10" height="18" fill="#05080f"/>
+            <g fill="#e0a05e" opacity=".45">
+              <rect x="12" y="-84" width="3" height="23"/>
+              <rect x="12" y="-62" width="3" height="33"/>
+            </g>
+          </g>
+        </defs>
+
+        <!-- 天空 -->
+        <rect width="1440" height="400" fill="url(#o-sky)"/>
+
+        <!-- 地平线后面透上来的一点天光 -->
+        <ellipse cx="720" cy="212" rx="840" ry="170" fill="url(#o-dawn)"/>
+
+        <!-- 地面：山脊就是它的上沿，整片一个色，越往下越黑 -->
+        <path fill="url(#o-ground)"
+              d="M0 198H86V190H154V194H232V184H296V196H352V190H441V200H508V194H596V202H668V196H742V200H818V192H884V186H962V178H1044V170H1122V176H1198V184H1286V190H1372V196H1440V400H0Z"/>
+
+        <!-- 树线：和地面同色，只有树梢从脊线上探出去 -->
+        <g fill="#0d1324">
+          <use href="#o-pine" transform="translate(96 200) scale(.5)"/>
+          <use href="#o-pine" transform="translate(130 202) scale(.58)"/>
+          <use href="#o-pine" transform="translate(168 198) scale(.46)"/>
+          <use href="#o-pine" transform="translate(206 204) scale(.62)"/>
+          <use href="#o-pine" transform="translate(242 200) scale(.52)"/>
+          <use href="#o-pine" transform="translate(280 202) scale(.56)"/>
+          <use href="#o-pine" transform="translate(318 198) scale(.48)"/>
+          <use href="#o-pine" transform="translate(356 204) scale(.6)"/>
+          <use href="#o-pine" transform="translate(394 200) scale(.5)"/>
+          <use href="#o-pine" transform="translate(430 202) scale(.54)"/>
+          <use href="#o-pine" transform="translate(1046 202) scale(-.54 .54)"/>
+          <use href="#o-pine" transform="translate(1082 200) scale(-.5 .5)"/>
+          <use href="#o-pine" transform="translate(1118 204) scale(-.6 .6)"/>
+          <use href="#o-pine" transform="translate(1154 198) scale(-.46 .46)"/>
+          <use href="#o-pine" transform="translate(1190 204) scale(-.62 .62)"/>
+          <use href="#o-pine" transform="translate(1226 200) scale(-.52 .52)"/>
+          <use href="#o-pine" transform="translate(1262 202) scale(-.58 .58)"/>
+          <use href="#o-pine" transform="translate(1300 198) scale(-.48 .48)"/>
+          <use href="#o-pine" transform="translate(1338 204) scale(-.6 .6)"/>
+          <use href="#o-pine" transform="translate(1376 200) scale(-.5 .5)"/>
+        </g>
+
+        <!-- 篝火照亮的那片地：唯一的亮 -->
+        <ellipse cx="700" cy="356" rx="340" ry="72" fill="url(#o-fire)"/>
+        <ellipse cx="700" cy="330" rx="240" ry="108" fill="url(#o-fire)" opacity=".45"/>
+
+        <!-- 砌到一半的石墙 + 脚手架：脚手架比墙高，一眼就是「在建」 -->
+        <g>
+          <rect x="868" y="344" width="208" height="10" fill="#151d31"/>
+
+          <!-- 墙：左边两皮，右边一皮，中间空着 -->
+          <rect x="874" y="300" width="72" height="44" fill="#1b2438"/>
+          <rect x="874" y="300" width="72" height="3" fill="#2b3750"/>
+          <rect x="952" y="322" width="52" height="22" fill="#1b2438"/>
+          <rect x="952" y="322" width="52" height="3" fill="#2b3750"/>
+          <g fill="#141c2d">
+            <rect x="874" y="316" width="72" height="2"/>
+            <rect x="874" y="330" width="72" height="2"/>
+            <rect x="906" y="300" width="2" height="44"/>
+            <rect x="952" y="332" width="52" height="2"/>
+          </g>
+          <rect x="946" y="300" width="6" height="44" fill="#080c16"/>
+
+          <!-- 脚手架：四根杆比墙高出一头，两道横板空着没铺完 -->
+          <g fill="#232d3f">
+            <rect x="1010" y="268" width="8" height="86"/>
+            <rect x="1032" y="268" width="8" height="86"/>
+            <rect x="1054" y="268" width="8" height="86"/>
+            <rect x="1076" y="268" width="8" height="86"/>
+          </g>
+          <g fill="#2e394f">
+            <rect x="1008" y="292" width="78" height="7"/>
+            <rect x="1008" y="320" width="78" height="7"/>
+            <rect x="1008" y="348" width="78" height="7"/>
+          </g>
+          <!-- 杆顶的斜撑，说明还差最后一层 -->
+          <rect x="1014" y="264" width="66" height="6" fill="#2e394f"/>
+
+          <!-- 挂灯 -->
+          <circle cx="1046" cy="292" r="30" fill="url(#o-fire)" opacity=".8"/>
+          <rect x="1041" y="284" width="10" height="15" fill="#ffd49a"/>
+
+          <!-- 梯子 -->
+          <g fill="#2e394f">
+            <rect x="990" y="286" width="5" height="58"/>
+            <rect x="1002" y="286" width="5" height="58"/>
+            <rect x="990" y="300" width="17" height="4"/>
+            <rect x="990" y="316" width="17" height="4"/>
+            <rect x="990" y="332" width="17" height="4"/>
+          </g>
+
+          <!-- 地上的一摞木板 -->
+          <rect x="884" y="344" width="48" height="6" fill="#2e394f"/>
+          <rect x="890" y="350" width="42" height="6" fill="#222c3e"/>
+        </g>
+        <!-- 箱子 -->
+        <rect x="574" y="330" width="30" height="26" fill="#1c2537"/>
+        <rect x="574" y="322" width="30" height="10" fill="#222c3f"/>
+        <rect x="586" y="332" width="6" height="7" fill="#b8913f" opacity=".85"/>
+
+        <!-- 篝火：交叉的柴 + 一簇边缘参差的火苗（三条火舌高低错开，才不像叠蛋糕） -->
+        <g fill="#241a12">
+          <rect x="672" y="348" width="58" height="10" transform="rotate(-13 701 353)"/>
+          <rect x="672" y="348" width="58" height="10" transform="rotate(13 701 353)"/>
+          <rect x="678" y="352" width="46" height="8"/>
+        </g>
+        <path fill="#b85c1e" d="M678 354H730V338H724V326H718V340H712V318H706V332H700V310H694V328H688V342H678Z"/>
+        <path fill="#e08a35" d="M688 354H722V342H716V330H710V342H704V320H698V334H692V342H688Z"/>
+        <path fill="#fbc973" d="M696 354H716V344H710V332H706V344H700V336H696Z"/>
+        <rect x="700" y="328" width="10" height="22" fill="#fff0d8"/>
+        <g fill="#ffd9a4">
+          <rect x="686" y="300" width="3" height="3" opacity=".85"/>
+          <rect x="714" y="282" width="3" height="3" opacity=".65"/>
+          <rect x="698" y="266" width="2.5" height="2.5" opacity=".5"/>
+          <rect x="722" y="252" width="2.5" height="2.5" opacity=".35"/>
+        </g>
+        <!-- 两个玩家站在火两边，面对面 -->
+        <use href="#o-player" transform="translate(606 356)"/>
+        <use href="#o-player-torch" transform="translate(806 356) scale(-1 1)"/>
+        <!-- 火把插在他举起来的那只手里 -->
+        <rect x="781" y="248" width="6" height="20" fill="#2e394f"/>
+        <rect x="778" y="234" width="12" height="15" fill="#fbc973"/>
+        <circle cx="784" cy="241" r="26" fill="url(#o-fire)" opacity=".8"/>
+
+        <!-- 搬木板的人 -->
+        <use href="#o-player" transform="translate(1140 356) scale(-1 1)"/>
+        <rect x="1094" y="296" width="40" height="9" fill="#2e394f"/>
+        <rect x="1094" y="296" width="40" height="2" fill="#4a5876"/>
+
+        <!-- 铁砧上立着一盏灯：营地外的第二个暖点，也把左边那片空补上 -->
+        <ellipse cx="361" cy="367" rx="66" ry="13" fill="url(#o-fire)" opacity=".5"/>
+        <circle cx="360" cy="326" r="30" fill="url(#o-fire)" opacity=".85"/>
+        <!-- 铁砧：顶板最宽、腰最细、底座次之，右侧出角 -->
+        <g fill="#1e2839">
+          <rect x="342" y="359" width="38" height="9"/>
+          <rect x="352" y="344" width="16" height="15"/>
+          <rect x="337" y="337" width="46" height="7"/>
+          <rect x="383" y="341" width="8" height="4"/>
+        </g>
+        <rect x="337" y="337" width="46" height="2" fill="#2b3750"/>
+        <rect x="342" y="359" width="38" height="2" fill="#232d3f"/>
+        <rect x="381" y="337" width="2" height="7" fill="#c98a4a" opacity=".5"/>
+        <!-- 灯笼：铁砧顶面就是它的底座 -->
+        <rect x="352" y="333" width="16" height="4" fill="#2e394f"/>
+        <rect x="354" y="317" width="12" height="16" fill="#2e394f"/>
+        <rect x="356" y="320" width="8" height="10" fill="#ffd49a"/>
+        <rect x="356" y="311" width="8" height="2" fill="#2e394f"/>
+        <rect x="357" y="313" width="2" height="4" fill="#2e394f"/>
+        <rect x="362" y="313" width="2" height="4" fill="#2e394f"/>
+        <!-- 画框两侧各一棵树，被边缘切掉一半 -->
+        <use href="#o-pine" transform="translate(34 388) scale(1.6)" fill="#080d18"/>
+        <use href="#o-pine" transform="translate(1408 392) scale(-1.7 1.7)" fill="#080d18"/>
+
+        <!-- 火光照到的几块碎石 -->
+        <g fill="#1d2740">
+          <rect x="470" y="392" width="10" height="7"/>
+          <rect x="546" y="366" width="12" height="7"/>
+          <rect x="1180" y="380" width="13" height="7"/>
+          <rect x="1258" y="390" width="10" height="6"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+</main>
+
+<script src="assets/js/timeline.js?v={{buildId}}" defer></script>

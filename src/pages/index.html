@@ -1,0 +1,309 @@
+---
+title: Comet 陆上彗星 — Java 与基岩同服的 Minecraft 生存服
+description: 陆上彗星是一个公益、无充值的 Minecraft 生存服。Java 与基岩同服，四周目公测中。服务器地址加群获取。
+css: home.css
+---
+<main id="main">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero hero--video is-video-on" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true" data-video-bg>
+      <div class="hero-bg-layer hero-bg-light"></div>
+      <div class="hero-bg-layer hero-bg-dark"></div>
+      <div class="hero-media" data-hero-media>
+        <iframe
+          class="hero-video"
+          data-hero-video
+          data-loop-after="65"
+          src="https://player.bilibili.com/player.html?bvid=BV1Qr9xBZEH3&amp;page=1&amp;autoplay=1&amp;muted=1&amp;danmaku=0&amp;high_quality=1&amp;as_wide=1"
+          title="B 站宣传片背景"
+          allow="autoplay; encrypted-media"
+          tabindex="-1"
+          inert
+          scrolling="no"
+          frameborder="0"></iframe>
+        <div class="hero-shade"></div>
+      </div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="badge"><span class="dot" aria-hidden="true"></span>四周目公测中</p>
+
+        <h1 class="hero-title" id="hero-title">雪原深处<br><span class="accent">冰河纪元</span></h1>
+
+        <p class="t-lead hero-lede">你出生在一座废弃机场的跑道上，雪原一直铺到视平线。寒冷会一点点冻住你——皮革装备和够亮的光源，才能把体温拉回来。手机和电脑，看到的是同一片雪原。</p>
+
+        <div class="hero-actions">
+          <a class="btn btn--lg btn--dark" href="#start">
+            开始游玩
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn--lg btn--ghost" href="404.html">看看玩法</a>
+          <button class="hero-video-toggle" type="button" data-video-toggle>关闭视频</button>
+        </div>
+
+        <p class="hero-note">※ 可能需要 Xbox 或正版账号登录，细节以文档站为准；视频是二周目拍的，四周目还在剪。</p>
+
+        <p class="hero-tally">自 2022 年 2 月开服，今天是第 <span class="hero-days" data-days>—</span> 天。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section class="band band--inset band--surface" id="about" aria-labelledby="about-title">
+    <div class="container mission">
+      <figure class="mission-art">
+        <svg viewBox="0 0 420 320" role="img" aria-label="一座漂浮的等距方块小岛，上面有一棵树和几块石头">
+          <defs>
+            <linearGradient id="islandTop" x1="0" y1="0" x2="0.4" y2="1">
+              <stop class="iso-top-a" offset="0"/>
+              <stop class="iso-top-b" offset="1"/>
+            </linearGradient>
+            <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="16"/>
+            </filter>
+            <g id="cube">
+              <path d="M0 -12 21 0 0 12 -21 0Z" fill="currentColor" fill-opacity=".95"/>
+              <path d="M-21 0 0 12 0 32 -21 20Z" fill="currentColor" fill-opacity=".52"/>
+              <path d="M21 0 0 12 0 32 21 20Z" fill="currentColor" fill-opacity=".7"/>
+            </g>
+            <g id="trunk">
+              <path d="M0 -3 5 0 0 3 -5 0Z" fill="currentColor" fill-opacity=".95"/>
+              <path d="M-5 0 0 3 0 29 -5 26Z" fill="currentColor" fill-opacity=".55"/>
+              <path d="M5 0 0 3 0 29 5 26Z" fill="currentColor" fill-opacity=".75"/>
+            </g>
+          </defs>
+
+          <ellipse class="iso-shadow" cx="208" cy="258" rx="110" ry="18" filter="url(#softBlur)"/>
+
+          <polygon class="iso-left" points="60,140 210,226 210,248 60,162"/>
+          <polygon class="iso-right" points="360,140 210,226 210,248 360,162"/>
+          <polygon class="iso-top" points="210,54 360,140 210,226 60,140"/>
+
+          <g class="iso-grid" stroke-width="1" opacity=".95">
+            <line x1="180" y1="71.2" x2="330" y2="157.2"/>
+            <line x1="150" y1="88.4" x2="300" y2="174.4"/>
+            <line x1="120" y1="105.6" x2="270" y2="191.6"/>
+            <line x1="90" y1="122.8" x2="240" y2="208.8"/>
+            <line x1="240" y1="71.2" x2="90" y2="157.2"/>
+            <line x1="270" y1="88.4" x2="120" y2="174.4"/>
+            <line x1="300" y1="105.6" x2="150" y2="191.6"/>
+            <line x1="330" y1="122.8" x2="180" y2="208.8"/>
+          </g>
+
+          <use class="iso-rock1" href="#cube" transform="translate(150,150) scale(.7)"/>
+          <use class="iso-rock2" href="#cube" transform="translate(318,132) scale(.6)"/>
+
+          <use class="iso-trunk" href="#trunk" transform="translate(250,148)"/>
+          <use class="iso-leaf1" href="#cube" transform="translate(250,128) scale(.78)"/>
+          <use class="iso-leaf2" href="#cube" transform="translate(234,119) scale(.55)"/>
+          <use class="iso-leaf3" href="#cube" transform="translate(266,119) scale(.55)"/>
+          <use class="iso-leaf2" href="#cube" transform="translate(250,104) scale(.5)"/>
+
+          <use class="iso-float1" href="#cube" transform="translate(330,78) scale(.55)"/>
+          <use class="iso-float2" href="#cube" transform="translate(96,100) scale(.45)"/>
+          <use class="iso-float3" href="#cube" transform="translate(352,186) scale(.38)" opacity=".8"/>
+        </svg>
+      </figure>
+
+      <div class="mission-copy">
+        <h2 class="t-h2" id="about-title">我们只是还没散场</h2>
+        <div class="prose">
+          <p>
+            2022 年 2 月，几个朋友开了第一张地图。四年过去，服务器从基岩版搬到 Java，
+            地图从第一张换到第四张，人走了一批又回来一批，最早那几位还在。
+          </p>
+          <p>
+            四周目跑在 Paper 上，装了 Geyser 和 Floodgate，手机和电脑能进同一个世界。
+            没有充值入口，也没有付费才能去的地方；管理组不领工资，靠的是几个还愿意半夜爬起来修服的人。
+          </p>
+        </div>
+        <blockquote class="quote">
+          <strong>“原班人马，倾力打造。”</strong><br>
+          这句从二周目挂到现在的口号，一直没人提过要换。
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 有什么不一样 ============ -->
+  <section class="band band--full" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="features-title">这里有什么不一样</h2>
+        <p class="t-lead">没有花哨的玩法列表。下面六条，是我们真的做到了、并且愿意被检验的。</p>
+      </div>
+
+      <ul class="claims">
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="9" rx="1.5"/><rect x="12.5" y="9.5" width="9" height="10.5" rx="1.5"/><path d="M5.5 8h6"/></svg>
+          </span>
+          <h3>双端同服</h3>
+          <p>Java 与基岩连的是同一个服务端。版本对不上，也能进同一个世界。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9A7.5 7.5 0 0 1 16 5.2"/><path d="M16 2v3.6h-3.6"/><path d="M20.5 15A7.5 7.5 0 0 1 8 18.8"/><path d="M8 22v-3.6h3.6"/></svg>
+          </span>
+          <h3>同一份存档</h3>
+          <p>手机里盖到一半的房子，换电脑打开还在原地，坐标都不带变的。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.6-7.2-9.2A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.2 2.7C19.2 15.4 12 20 12 20Z"/></svg>
+          </span>
+          <h3>公益运营</h3>
+          <p>没有充值入口，没有付费特权，也没有只对某些人开的地图；整个财务数据均公开。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          </span>
+          <h3>持久运营</h3>
+          <p>无论历经多少挫折，我们仍从 2022 年开服至今。你现在看到的地址，两年后大概率还是它。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.5 7 4 4 4.5v13.5c3-.5 6 0 8 2 2-2 5-2.5 8-2V4.5c-3-.5-6 0-8 2Z"/><path d="M12 6.5V20"/></svg>
+          </span>
+          <h3>文档齐全</h3>
+          <p>玩法、插件、指令、特色内容等游戏内容都写在文档站，不用在群里问三遍。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.8 8-8 9-4.2-1-8-4-8-9V6Z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
+          </span>
+          <h3>规则明确</h3>
+          <p>玩家守则公开写在文档站，处理按条款走，不按关系走。</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 谁在玩 ============ -->
+  <section class="band band--inset band--tint" id="who" aria-labelledby="who-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="who-title">四种人，一张地图</h2>
+        <p class="t-lead">存续四年的服务器，最后剩下的往往是这几种人。</p>
+      </div>
+
+      <ul class="persona-grid">
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".55"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".78"/></svg>
+          <div>
+            <h3>建筑党</h3>
+            <p>从第一块木板开始，把整座城一点点盖进存档里。</p>
+          </div>
+        </li>
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor" opacity=".9"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".45"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".65"/></svg>
+          <div>
+            <h3>红石党</h3>
+            <p>研究机器、卡 Tick、把服务器的 CPU 拉满，然后被管理组请去喝茶。</p>
+          </div>
+        </li>
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor" opacity=".8"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".38"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".55"/></svg>
+          <div>
+            <h3>休闲党</h3>
+            <p>上线钓鱼、种地、看别人盖房，一个月来两次也不掉队。</p>
+          </div>
+        </li>
+        <li class="persona">
+          <svg class="cube-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="currentColor" opacity=".7"/><path d="M3 7 12 12V22L3 17Z" fill="currentColor" opacity=".32"/><path d="M21 7 12 12V22L21 17Z" fill="currentColor" opacity=".48"/></svg>
+          <div>
+            <h3>刚入坑</h3>
+            <p>第一次进服，先要学会查版本、填地址、看懂出生点那块牌子。</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 三步开玩 ============ -->
+  <section class="band band--full" id="start" aria-labelledby="start-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="start-title">三步，今晚就能进</h2>
+        <p class="t-lead">不需要注册，不需要付费，也不用先填一张表。</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="num">01</span>
+          <h3>加群</h3>
+          <p>主群 <span class="t-mono">674767893</span>。公告、开服时间、地址，都发在群里和置顶。</p>
+          <a class="btn btn--sm btn--dark step-action" href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">加入群聊</a>
+        </li>
+        <li class="step">
+          <span class="num">02</span>
+          <h3>读文档</h3>
+          <p>连接方式、支持的版本、客户端设置和玩家守则，都写在文档站。</p>
+          <a class="btn btn--sm btn--ghost step-action" href="https://doc.mccomet.top" target="_blank" rel="noopener">打开文档站</a>
+        </li>
+        <li class="step">
+          <span class="num">03</span>
+          <h3>拿地址</h3>
+          <p>服务器地址不在网页上公开。进群看置顶，或者在群里问一句。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 常见问题 ============ -->
+  <section class="band band--inset band--surface" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="faq-title">进服之前，先看这六条</h2>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>玩这个要花钱吗？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">不用。服务器是公益运营的，没有充值入口，也没有付费才能进的地方。你唯一需要花的是一台能跑 Minecraft 的设备和一点时间。</div>
+        </details>
+        <details>
+          <summary>手机能进吗？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">能。四周目开了基岩互通，手机、平板、主机上的基岩版和电脑上的 Java 版连的是同一个服务端，看到的是同一份存档。</div>
+        </details>
+        <details>
+          <summary>服务器在哪个机房？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">江苏。国内直连延迟通常在一个可以接受的范围内，具体体感取决于你所在的城市和运营商。</div>
+        </details>
+        <details>
+          <summary>出问题找谁？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">先进主群 674767893，在群里 @ 管理员；需要发截图或者长文字，用邮箱 createtop@yeah.net。</div>
+        </details>
+        <details>
+          <summary>新手教程在哪？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">文档站 doc.mccomet.top。里面有连接步骤、版本说明、常用指令和玩家守则，比群里问一遍快得多。</div>
+        </details>
+        <details>
+          <summary>现在是什么阶段？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">四周目公测中。地图在跑，插件和权限还在调，遇到小毛病属于正常范围，反馈我们会看。</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="band band--inset band--dark cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div>
+        <h2 class="t-h2" id="cta-title">欢迎加入我们的社区</h2>
+        <p>即刻加入我们的QQ群聊，获取服务器IP。IP暂不对外公开。</p>
+      </div>
+      <div class="cta-actions">
+        <div class="addr">
+          <code>674767893</code>
+          <button class="btn btn--light" type="button" data-copy="674767893">复制群号</button>
+        </div>
+        <a class="btn btn--light" href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">加入群聊</a>
+      </div>
+    </div>
+  </section>
+
+</main>

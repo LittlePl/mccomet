@@ -1,0 +1,485 @@
+/* ==========================================================================
+   home.css — 首页专属版式
+   ========================================================================== */
+
+/* ---------- 首屏 ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: calc(var(--nav-h) + clamp(1.5rem, 3.5vw, 2.75rem)) clamp(4rem, 9vw, 7rem);
+}
+
+/* 默认背景：浅色/深色各一层，视频关闭或手动切主题时交叉淡入淡出 */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.hero-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.hero-bg-light {
+  opacity: 1;
+  background:
+    radial-gradient(52% 46% at 78% 14%, rgba(44, 74, 139, 0.21), transparent 70%),
+    radial-gradient(46% 42% at 96% 58%, rgba(44, 74, 139, 0.13), transparent 72%),
+    radial-gradient(40% 36% at 4% 88%, rgba(112, 137, 182, 0.1), transparent 72%),
+    #fafafa;
+}
+
+.hero-bg-dark {
+  opacity: 0;
+  background:
+    radial-gradient(52% 46% at 78% 14%, rgba(58, 96, 168, 0.3), transparent 70%),
+    radial-gradient(46% 42% at 96% 58%, rgba(58, 96, 168, 0.18), transparent 72%),
+    radial-gradient(40% 36% at 4% 88%, rgba(88, 116, 168, 0.14), transparent 72%),
+    #0e1014;
+}
+
+/* 跟随主题：显式选择 */
+:root[data-theme="dark"] .hero-bg-light {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .hero-bg-dark {
+  opacity: 1;
+}
+
+/* 跟随系统 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .hero-bg-light {
+    opacity: 0;
+  }
+
+  :root:not([data-theme]) .hero-bg-dark {
+    opacity: 1;
+  }
+}
+
+/* 视频播放期间强制深色背景 */
+.hero--video.is-video-on .hero-bg-light {
+  opacity: 0;
+}
+
+.hero--video.is-video-on .hero-bg-dark {
+  opacity: 1;
+}
+
+.hero-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    repeating-linear-gradient(60deg, rgba(10, 10, 10, 0.04) 0 1px, transparent 1px 76px),
+    repeating-linear-gradient(-60deg, rgba(10, 10, 10, 0.04) 0 1px, transparent 1px 76px);
+  -webkit-mask-image: radial-gradient(85% 75% at 68% 32%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(85% 75% at 68% 32%, #000 0%, transparent 76%);
+}
+
+/* 视频层：iframe 和黑色遮罩一起按 1s 线性淡出 */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  container-type: size;
+  opacity: 1;
+}
+
+.hero--video.is-video-off .hero-media {
+  animation: hero-media-out 1s linear forwards;
+}
+
+@keyframes hero-media-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* B 站播放器：放大 1.4 倍，把标题条、点赞栏、底部控制条和弹幕框裁到画面外 */
+.hero-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.4);
+  background: #05070c;
+}
+
+/* 按 16:9 铺满首屏：先放大到覆盖整块背景，再靠 transform 居中裁切，避免竖屏上下留黑边 */
+@supports (width: 1cqw) {
+  .hero-video {
+    width: max(100cqw, calc(100cqh * 16 / 9));
+    height: max(100cqh, calc(100cqw * 9 / 16));
+  }
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 5, 9, 0.88) 0%, rgba(3, 5, 9, 0.68) 38%, rgba(3, 5, 9, 0.32) 72%, rgba(3, 5, 9, 0.52) 100%),
+    linear-gradient(180deg, rgba(3, 5, 9, 0.56) 0%, rgba(3, 5, 9, 0.12) 34%, rgba(3, 5, 9, 0.6) 100%);
+}
+
+/* 视频开启时首屏文字固定为深色模式；关闭视频后交还给主题开关 */
+.hero--video.is-video-on .hero-copy {
+  color-scheme: dark;
+  color: var(--c-ink);
+}
+
+/* 关闭视频后的配色过渡，时长和曲线跟全站动效变量走 */
+.hero-copy,
+.hero-copy .hero-title .accent,
+.hero-copy .hero-note,
+.hero-copy .hero-tally,
+.hero-copy .hero-days,
+.hero-copy .badge,
+.hero-copy .hero-video-toggle {
+  transition:
+    color var(--dur-2) var(--ease),
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+
+/* 没有 JS 时按钮不会工作，直接不显示 */
+html.no-js .hero-video-toggle {
+  display: none;
+}
+
+/* 顶栏压在视频上时也走深色模式；视频关闭或滚过首屏后恢复主题 */
+html:has(.hero--video.is-video-on):not(.is-stuck) .nav-wrap,
+html:has(.hero--video.is-video-on).is-over-hero .nav-wrap {
+  color-scheme: dark;
+  color: var(--c-ink);
+}
+
+/* 不支持 light-dark() 的老浏览器：不显示视频，首屏退回浅色 */
+@supports not (color: light-dark(#000, #fff)) {
+  .hero-media,
+  .hero-video-toggle {
+    display: none;
+  }
+
+  .hero--video.is-video-on .hero-copy {
+    color-scheme: light;
+    color: var(--c-ink);
+  }
+
+  /* 老浏览器没有 light-dark()，整套按浅色走，直接锁住浅色背景层 */
+  .hero-bg-light {
+    opacity: 1 !important;
+  }
+
+  .hero-bg-dark {
+    opacity: 0 !important;
+  }
+
+  html:has(.hero--video.is-video-on):not(.is-stuck) .nav-wrap,
+  html:has(.hero--video.is-video-on).is-over-hero .nav-wrap {
+    color-scheme: light;
+    color: var(--c-ink);
+  }
+}
+
+/* 无 JS 时导航不会收成浮条，也就没有胶囊底色；铺一条深色底，浅色字才读得出来 */
+@media (scripting: none) {
+  .nav-wrap {
+    background: rgba(5, 7, 12, 0.82);
+    color: #ecedf1;
+  }
+
+  .nav-links a {
+    color: #c9d5e9;
+  }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2rem;
+  align-items: end;
+  align-content: center;
+  min-height: 0;
+}
+
+.hero-copy {
+  max-width: 46rem;
+}
+
+.hero-title {
+  margin-top: 1.5rem;
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.hero-title .accent {
+  color: var(--c-accent);
+}
+
+.hero-lede {
+  margin-top: 1.5rem;
+  max-width: 36em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2.25rem;
+}
+
+/* 小屏上把三颗按钮压进一行，避免“关闭视频”单独换行 */
+@media (max-width: 560px) {
+  .hero-actions .btn {
+    height: 48px;
+    padding: 0 16px;
+    font-size: var(--fs-sm);
+  }
+}
+
+/* 320px 级别再收一次内边距和间距，三颗按钮仍能排在同一行 */
+@media (max-width: 360px) {
+  .hero-actions {
+    gap: 8px;
+  }
+
+  .hero-actions .btn {
+    padding: 0 8px;
+  }
+}
+
+.hero-note {
+  margin-top: 14px;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-3);
+}
+
+/* 视频上的小字对比度要再抬一档，否则 12px 的说明会糊在画面里 */
+.hero--video .hero-note {
+  color: var(--c-ink-2);
+}
+
+/* 首屏底部原来是一条三列 dl（开服至今 / 当前周目 / 进服方式）。那是「大数字 +
+   小标签 + 辅助统计」的默认处理，而且三个值里有两个根本不需要标签。改成一句
+   陈述，天数在句中放大一档，读起来仍然一眼能看到。 */
+.hero-tally {
+  max-width: 38em;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 22px;
+  border-top: 1px solid var(--c-line);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--c-ink-2);
+  text-wrap: pretty;
+}
+
+.hero-days {
+  font-size: 1.75em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* 视频开关降级成文字控件：它是个开关，没理由和「开始游玩」长得一样 */
+.hero-video-toggle {
+  align-self: center;
+  padding: 6px 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: light-dark(rgba(10, 10, 10, 0.28), rgba(255, 255, 255, 0.32));
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-1) var(--ease),
+    text-decoration-color var(--dur-1) var(--ease);
+}
+
+.hero-video-toggle:hover {
+  color: var(--c-ink);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 900px) {
+  .hero-inner {
+    min-height: 0;
+  }
+
+  /* 窄屏文字铺满整行，遮罩改成均匀的一层，避免右侧文字压在亮画面上 */
+  .hero-shade {
+    background: rgba(3, 5, 9, 0.62);
+  }
+}
+
+/* ---------- 关于 ---------- */
+
+.mission {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.mission-art {
+  margin: 0;
+  filter: drop-shadow(0 24px 32px light-dark(rgba(44, 74, 139, 0.12), rgba(0, 0, 0, 0.5)));
+}
+
+.mission-art svg {
+  width: 100%;
+  height: auto;
+}
+
+/* 等距小岛：浅色像冰蓝的浮块，深色重新打光（顶面最亮、侧面压暗、方块提亮） */
+.iso-top {
+  fill: url(#islandTop);
+}
+
+.iso-top-a {
+  stop-color: light-dark(#eff4fd, #2a3a58);
+}
+
+.iso-top-b {
+  stop-color: light-dark(#d5e1f4, #1b2740);
+}
+
+.iso-left {
+  fill: light-dark(#a6bad8, #16203a);
+}
+
+.iso-right {
+  fill: light-dark(#88a0c7, #121a2e);
+}
+
+.iso-grid {
+  stroke: light-dark(#c2d1e7, #2e3f5c);
+}
+
+.iso-shadow {
+  fill: light-dark(#2c4a8b, #04060b);
+  fill-opacity: 0.1;
+}
+
+.iso-rock1 {
+  color: light-dark(#7d95bd, #6f88b3);
+}
+
+.iso-rock2 {
+  color: light-dark(#6a82ab, #5b739e);
+}
+
+.iso-trunk {
+  color: light-dark(#8a8580, #6b6b73);
+}
+
+.iso-leaf1 {
+  color: light-dark(#7fc9a4, #6fbf9a);
+}
+
+.iso-leaf2 {
+  color: light-dark(#8fd6b0, #7fcaa8);
+}
+
+.iso-leaf3 {
+  color: light-dark(#74bd99, #63b18d);
+}
+
+.iso-float1 {
+  color: light-dark(#8ea6cf, #7f9ac8);
+}
+
+.iso-float2 {
+  color: light-dark(#bccbe4, #8fa9d6);
+}
+
+.iso-float3 {
+  color: light-dark(#8ea6cf, #6f88b3);
+}
+
+/* 眉标拿掉之后 h2 就是这一栏的第一行，不再需要额外上边距 */
+.mission-copy h2 {
+  margin-top: 0;
+}
+
+.mission-copy .prose {
+  margin-top: 1.25rem;
+}
+
+.mission-copy .quote {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .mission {
+    grid-template-columns: 0.95fr 1fr;
+  }
+}
+
+/* ---------- 玩家画像 ---------- */
+
+.persona-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+
+/* 这四块原来也是白底圆角小卡，和上面那六张卡是同一套盒子。上面既然已经改成
+   清单，这里就去掉盒子，只留一个更大的方块图标和两行字——两节节奏不一样，
+   才不会连成一片同质的卡片墙。 */
+.persona {
+  display: block;
+}
+
+.persona .cube-icon {
+  width: 44px;
+  height: 44px;
+  color: var(--c-accent);
+  margin-bottom: 16px;
+}
+
+.persona h3 {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.persona p {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  line-height: 1.6;
+}
+
+@media (min-width: 700px) {
+  .persona-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .persona-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

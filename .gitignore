@@ -1,3 +1,15 @@
-原index.html
-Minecraft_wz.zip
-./data/donors_backup.json
+# 系统 / 编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+
+# 本地预览与临时产物
+node_modules/
+*.log
+
+# 迭代截图与抓取下来的参考站素材：只在本地留存，不进仓库。
+# GitHub Pages 会把仓库里的一切原样发布到 www.mccomet.top 上，
+# 这些既占体积，也不该由我们对外分发。
+_research/shots/
+_research/raw/

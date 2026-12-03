@@ -1,0 +1,7 @@
+# GitHub Pages 只发布成品页面。
+# 源码、设计稿、调研物料留在仓库里方便追溯，但不需要被访问者下载。
+# 下划线开头的目录（_research）Jekyll 默认就会跳过，这里写明是为了让规则一句话看得懂。
+exclude:
+  - src
+  - design
+  - _research

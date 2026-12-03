@@ -1,0 +1,1617 @@
+/* ==========================================================================
+   timeline.css — 时间线页
+   画布（夜空、星空、落块、中轴线）是固定的深色，不跟主题走；
+   卡片、日期标签、图片框用站点 token，所以会跟随深浅色切换。
+   ========================================================================== */
+
+.tl {
+  /* 画布颜色写死在这里，不要换成 --c-*，否则浅色模式下整页会变白 */
+  --tl-night-1: #1c1551;
+  --tl-night-2: #333338;
+  --tl-night-3: #0c1020;
+  --tl-line: rgba(213, 213, 213, 0.9);
+  --tl-ink: #f2f2f7;
+  --tl-ink-soft: rgba(255, 255, 255, 0.74);
+
+  /* 三个时代：Create top（紫）、MyCreateGift（灰）、Comet（站点主题色） */
+  --ct: #65499b;
+  --mcg: #333333;
+  --comet: var(--c-accent);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  /* 底部不再留白：收尾插画要贴着页脚，中间不能漏一条夜色 */
+  padding-bottom: 0;
+  color: var(--tl-ink-soft);
+  background: linear-gradient(
+    180deg,
+    var(--tl-night-1) 0%,
+    var(--tl-night-2) 58%,
+    var(--tl-night-3) 88%
+  );
+}
+
+/* ---------- 顶栏：顶部展开态 + 整行底色，滚动后交给通用浮条 ---------- */
+
+/* 只给「导航条这一行」铺底，不用 .nav-wrap 的背景：
+   否则移动端展开菜单时，菜单下方也会被整块底色盖住。 */
+html.has-nav-bar .nav-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--nav-h);
+  background: var(--c-bg);
+  pointer-events: none;
+  transition: opacity var(--dur-3) var(--ease);
+  z-index: -1;
+}
+
+html.has-nav-bar.is-stuck .nav-wrap::before {
+  opacity: 0;
+}
+
+/* ---------- 夜空：星星与落块，固定不随滚动 ---------- */
+
+.tl-sky {
+  /* 用 absolute 而不是 fixed：fixed 会按视口定位，滚到页脚时方块会浮在页脚上面 */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tl-stars {
+  position: absolute;
+  inset: -10%;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(1px 1px at 27% 42%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 44% 12%, rgba(200, 220, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 58% 66%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2px 2px at 71% 28%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1px 1px at 83% 52%, rgba(210, 225, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 93% 76%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 8% 82%, rgba(255, 255, 255, 0.55), transparent);
+  background-repeat: repeat;
+  background-size: 340px 340px;
+  opacity: 0.9;
+}
+
+/* JS 接管后，固定星图换成逐颗随机闪烁的 canvas；无 JS 时仍保留上面的静态星图 */
+.tl-stars.is-live {
+  background-image: none;
+}
+
+.tl-stars-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tl-falling span {
+  position: absolute;
+  top: -6%;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  opacity: 0.22;
+  border-radius: 2px;
+  animation: tl-fall var(--d) linear var(--y) infinite;
+  will-change: transform;
+}
+
+@keyframes tl-fall {
+  to {
+    transform: translate3d(0, 112vh, 0) rotate(120deg);
+  }
+}
+
+/* ---------- 页头 ---------- */
+
+.tl-head {
+  position: relative;
+  z-index: 1;
+  padding-top: calc(var(--nav-h) + clamp(4rem, 9vw, 8rem));
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+  text-align: center;
+}
+
+.tl-title {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tl-ink);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
+}
+
+.tl-title span {
+  color: #a9c0e8;
+}
+
+.tl-lede {
+  margin: 1.25rem auto 0;
+  max-width: 34em;
+  font-size: var(--fs-lead);
+  line-height: 1.7;
+  color: var(--tl-ink-soft);
+}
+
+/* 提示卡：这是「文本框」，跟随主题 */
+.tl-note {
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
+  max-width: 44rem;
+  padding: 22px 26px;
+  border: 1px solid var(--c-card-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  text-align: left;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.8);
+}
+
+.tl-note-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--c-ink);
+  margin-bottom: 10px;
+}
+
+.tl-note ul {
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+/* ---------- 章节 ---------- */
+
+.tl-chapters {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+}
+
+.tl-chapter + .tl-chapter {
+  margin-top: clamp(4rem, 9vw, 7rem);
+}
+
+/* ---------- 时代配色 ---------- */
+
+.tl-chapter {
+  --era: var(--comet);
+  /* 同一枚颜色在深色画布上要提亮才看得见；卡片里则用原色 */
+  --era-canvas: color-mix(in srgb, var(--era) 58%, #dcdce6);
+  --era-wash: color-mix(in srgb, var(--era) 26%, transparent);
+  position: relative;
+}
+
+.tl-chapter--ct {
+  --era: var(--ct);
+}
+
+.tl-chapter--mcg {
+  --era: var(--mcg);
+}
+
+.tl-chapter--comet {
+  --era: var(--comet);
+}
+
+/* 每一段的故事换个天色：从天顶的时代色渗下来，上下都收进透明，不留硬边 */
+.tl-chapter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--era-wash) 24%,
+    transparent 88%
+  );
+  opacity: 0.62;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tl-chapter > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tl-chapter-title {
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tl-ink);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* 标题下的小色条，把「这是哪个时代」讲清楚 */
+.tl-chapter-title::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 3px;
+  margin: 16px auto 0;
+  border-radius: 2px;
+  background: var(--era-canvas);
+  opacity: 0.85;
+}
+
+/* ---------- 时间轴 ---------- */
+
+.tl-list {
+  --tl-gap: clamp(2.5rem, 5vw, 4rem);
+  position: relative;
+  display: grid;
+  gap: clamp(2.25rem, 5vw, 3.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-list::before {
+  content: "";
+  position: absolute;
+  top: -1.5rem;
+  bottom: -1.5rem;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--era-canvas) 3%,
+    var(--era-canvas) 97%,
+    transparent 100%
+  );
+  opacity: 0.45;
+}
+
+.tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--tl-gap);
+}
+
+.tl-item--r .tl-body {
+  grid-column: 2;
+}
+
+.tl-item--l .tl-body {
+  grid-column: 1;
+  text-align: right;
+}
+
+/* 日期那一行：方块标记要正好落在中轴线上 */
+.tl-flagline {
+  position: relative;
+}
+
+.tl-node {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--era-canvas);
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow:
+    0 0 0 4px rgba(10, 12, 24, 0.55),
+    0 0 18px color-mix(in srgb, var(--era-canvas) 55%, transparent);
+  z-index: 2;
+}
+
+/* 12px 宽，所以再让 6px，方块中心才压在线上 */
+.tl-item--r .tl-node {
+  left: calc(var(--tl-gap) / -2 - 6px);
+}
+
+.tl-item--l .tl-node {
+  right: calc(var(--tl-gap) / -2 - 6px);
+}
+
+/* ---------- 图片框：跟随主题 ---------- */
+
+.tl-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tl-item--r .tl-photos {
+  justify-content: flex-start;
+}
+
+.tl-item--l .tl-photos {
+  justify-content: flex-end;
+}
+
+.tl-photo {
+  display: block;
+  width: 78px;
+  height: 78px;
+  padding: 4px;
+  border: 2px solid var(--c-card-border);
+  border-radius: 6px;
+  /* 同样只留边框，里面透过去 */
+  background: transparent;
+  /* 它现在是个 <button>：抹掉浏览器默认的样子，只留边框 */
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  transition:
+    transform 180ms var(--ease),
+    border-color 180ms var(--ease);
+}
+
+.tl-photo:focus-visible {
+  outline: 2px solid var(--era-canvas);
+  outline-offset: 3px;
+}
+
+.tl-photo:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: var(--era-canvas);
+}
+
+.tl-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+  font-size: 9px;
+  line-height: 1.2;
+  color: var(--c-ink-3);
+  overflow: hidden;
+}
+
+/* ---------- 日期标签 ---------- */
+
+.tl-flag {
+  display: inline-block;
+  position: relative;
+  margin: 0 0 10px;
+  padding: 5px 12px;
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  border: 1px solid var(--c-card-border);
+  color: light-dark(var(--era), var(--era-canvas));
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.6);
+}
+
+.tl-item--l .tl-flag::after,
+.tl-item--r .tl-flag::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -5px;
+  border: 5px solid transparent;
+}
+
+.tl-item--r .tl-flag::after {
+  left: -10px;
+  border-right-color: var(--c-surface);
+}
+
+.tl-item--l .tl-flag::after {
+  right: -10px;
+  border-left-color: var(--c-surface);
+}
+
+/* ---------- 正文卡片 ---------- */
+
+.tl-card {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-card-border);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  text-align: left;
+  box-shadow: 0 16px 32px -26px rgba(0, 0, 0, 0.8);
+}
+
+.tl-card p + p {
+  margin-top: 8px;
+}
+
+.tl-card strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+/* ---------- 重点事件：设备框 + 图文 ---------- */
+
+.tl-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3rem);
+  align-items: center;
+  margin: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 4rem);
+  /* 给下面那台「歪着的相框」提供 3D 空间 */
+  perspective: 2000px;
+}
+
+.tl-frame {
+  /* 边框就是那条实心的框，内部留空，直接透出后面的背景 */
+  padding: 0;
+  border: 14px solid var(--c-surface);
+  border-radius: 20px;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-card-border) 70%, transparent),
+    0 26px 50px -30px rgba(0, 0, 0, 0.9);
+  /* 框内不铺底色、也不做模糊：直接透出后面的背景 */
+  /* 原版的默认三维姿态：向右转 12°、向上抬 4° */
+  transform: rotateY(12deg) rotateX(4deg);
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* 鼠标移上去扶正，比默认姿态快一点，手感才不飘 */
+.tl-frame:hover {
+  transform: rotateY(0deg) rotateX(0deg);
+  transition-duration: 0.4s;
+}
+
+/* 没有图的大事件：相框里放的是一块「牌子」——大事件 / 一句话 / 一行注解。
+   和 .tl-slides 一样占 16:9，所以图和牌子可以整块互换，相框高度不变。 */
+.tl-plate {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.55rem;
+  aspect-ratio: 16 / 9;
+  min-height: 168px;
+  padding: clamp(1rem, 3.5vw, 2.5rem);
+  /* 内圆角 = 外圆角 20 − 边框 14 */
+  border-radius: 6px;
+  /* 相框边框本身是 surface 色，浅色主题里牌子和框都是白的，
+     这道细线把两者分开，免得牌子糊进边框里 */
+  border: 1px solid color-mix(in srgb, var(--era) 22%, var(--c-card-border));
+  text-align: center;
+  background:
+    radial-gradient(115% 85% at 50% 0%, var(--era-wash), transparent 72%),
+    color-mix(in srgb, var(--era) 12%, var(--c-surface));
+}
+
+.tl-plate-kicker {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  /* 字距会在右边多出一格，用同宽的首行缩进补回来 */
+  text-indent: 0.3em;
+  color: light-dark(var(--era), var(--era-canvas));
+}
+
+.tl-plate-title {
+  font-size: clamp(1.3rem, 3.4vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--c-ink);
+  text-wrap: balance;
+}
+
+.tl-plate-note {
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--c-ink-2);
+}
+
+.tl-slides {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  /* 内圆角 = 外圆角 20 − 边框 14 */
+  border-radius: 6px;
+  overflow: hidden;
+  /* 本来就该是空的：图没铺满或还没加载出来时，透出去的是背景 */
+  background: transparent;
+}
+
+.tl-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* 所有幻灯片叠在同一个框里，只有当前这张能接点击；
+     否则后加入的透明幻灯片会盖在上面，点开永远是最后一张 */
+  pointer-events: none;
+  transition: opacity 0.35s ease-in-out;
+}
+
+.tl-slide.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tl-slide img {
+  width: 100%;
+  height: 100%;
+  /* 原版就是 cover：铺满相框、不拉伸、多出来的裁掉 */
+  object-fit: cover;
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--c-ink-3);
+  overflow: hidden;
+}
+
+/* 原版的逃生口：标记过的图不铺满，按比例整张显示（聊天记录这类长截图用得上）。
+   标记加在 <img> 或外层容器上都行，写一次就够。 */
+.tl-slide.img-contain img,
+.tl-slide img.img-contain,
+.tl-photo.img-contain img,
+.tl-photo img.img-contain {
+  object-fit: contain;
+}
+
+/* 图比框极端（超宽或超长）时脚本会标 data-clamped：整张显示，不裁边 */
+.tl-slides[data-clamped] .tl-slide img {
+  object-fit: contain;
+}
+
+/* 竖版相框照样和文字并排（窄屏仍然切成单列，由下面的媒体查询负责）。
+   只做三件事：给框一个宽度上限，竖框别在宽栏里撑成一根柱子；
+   高度再兜一层窗口上限，保证一屏能看全；整张显示，不裁边。 */
+.tl-feature[data-shape="portrait"] {
+  align-items: start;
+}
+
+.tl-feature[data-shape="portrait"] .tl-frame {
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+}
+
+/* 窗口矮的时候（笔记本、放大字号）也别让相框超出一个屏 */
+.tl-feature[data-shape="portrait"] .tl-slides {
+  max-height: min(78vh, 760px);
+}
+
+/* 竖框是被高度卡过的，裁边会把图切掉，所以竖框里一律整张显示 */
+.tl-feature[data-shape="portrait"] .tl-slide img {
+  object-fit: contain;
+}
+
+.tl-feature[data-shape="portrait"] .tl-feature-text {
+  margin-top: clamp(0px, 1vw, 12px);
+}
+
+.tl-feature-text {
+  color: var(--tl-ink-soft);
+}
+
+.tl-feature-title {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--tl-ink);
+}
+
+.tl-feature-title span {
+  color: var(--era-canvas);
+}
+
+.tl-text {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.tl-text p + p {
+  margin-top: 8px;
+}
+
+/* 大事件正文里的强调跟卡片里同一套 */
+.tl-text strong {
+  color: var(--tl-ink);
+  font-weight: 600;
+}
+
+/* ---------- 收尾 ---------- */
+
+.tl-end {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+  color: var(--tl-ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.tl-back {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 10px 22px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--tl-ink);
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+.tl-back:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* 收尾的「我们的愿景」：三句短话竖着排，行首一枚菱形，
+   形状和颜色都跟时间线上的节点一致 */
+.tl-end {
+  /* .tl-end 不在 .tl-chapter 里，时代色得自己派生一份 */
+  --era-canvas: color-mix(in srgb, var(--comet) 58%, #dcdce6);
+}
+
+.tl-end-title {
+  margin: 0 0 clamp(1.25rem, 2.5vw, 1.75rem);
+  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tl-ink);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+.tl-end-wishes {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-lead);
+  line-height: 1.75;
+  color: var(--tl-ink);
+}
+
+.tl-end-wishes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tl-end-wishes li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--era-canvas);
+  transform: rotate(45deg);
+}
+
+.tl-end-note {
+  max-width: 34em;
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0;
+  line-height: 1.8;
+}
+
+.tl-end-date {
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- 入场上浮 ---------- */
+
+.tl-reveal {
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+}
+
+.tl-reveal.is-hidden {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+.tl-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 窄屏：轴线移到左边 ---------- */
+
+@media (max-width: 780px) {
+  .tl-list::before {
+    left: 18px;
+  }
+
+  .tl-item {
+    grid-template-columns: 1fr;
+    padding-left: 48px;
+  }
+
+  .tl-item--r .tl-body,
+  .tl-item--l .tl-body {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  .tl-item--r .tl-node,
+  .tl-item--l .tl-node {
+    left: -36px;
+    right: auto;
+  }
+
+  .tl-item--l .tl-photos,
+  .tl-item--r .tl-photos {
+    justify-content: flex-start;
+  }
+
+  .tl-item--l .tl-flag::after {
+    right: auto;
+    left: -10px;
+    border-left-color: transparent;
+    border-right-color: var(--c-surface);
+  }
+
+  .tl-photo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .tl-feature {
+    grid-template-columns: 1fr;
+    perspective: none;
+  }
+
+  /* 单列时相框几乎占满屏宽，再歪就会顶到边 */
+  .tl-frame,
+  .tl-frame:hover {
+    transform: none;
+    transition: none;
+  }
+
+  .tl-feature-text {
+    text-align: left;
+  }
+}
+
+/* ---------- 收尾插画：时间线还没写完的地方 ---------- */
+
+/* 全幅、贴底、贴着页脚。上缘完全透明，由 SVG 自己的天空渐变把星星逐层盖掉；
+   窄屏靠 min-height 撑住高度，用 slice 裁两侧，场景中心不动。
+   调色板写死在 SVG 里：这块画布和上面的夜空一样，不跟主题走。 */
+.tl-outro {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.tl-outro svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* 720px 以下开始生效：低于这个宽度时改裁左右，不把画压扁 */
+  min-height: 190px;
+}
+
+/* ---------- 省电 / 无障碍 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-falling {
+    display: none;
+  }
+
+  .tl-photo,
+  .tl-back {
+    transition: none;
+  }
+
+  .tl-frame,
+  .tl-frame:hover {
+    transform: none;
+    transition: none;
+  }
+
+  .tl-reveal,
+  .tl-reveal.is-hidden {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .tl-slide {
+    transition: none;
+  }
+}
+
+/* ---------- 图片查看器 ---------- */
+
+.tl-photo,
+.tl-slide {
+  cursor: zoom-in;
+}
+
+html.tl-viewer-open,
+html.tl-viewer-open body {
+  overflow: hidden;
+}
+
+.tl-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: rgba(5, 7, 16, 0.88);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  /* 手势全归查看器自己算：放大的图可以被拖到窗口外，靠这层裁掉 */
+  overflow: hidden;
+  touch-action: none;
+}
+
+.tl-viewer[hidden] {
+  display: none;
+}
+
+.tl-viewer-stage {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.tl-viewer-stage img {
+  display: block;
+  max-width: min(92vw, 1400px);
+  max-height: 78vh;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  cursor: zoom-in;
+  /* 缩放与平移由 JS 接管：交给浏览器，双指捏合会变成页面缩放、双击会跳机型 */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 50%;
+  transition: transform 0.22s var(--ease);
+}
+
+.tl-viewer-stage img.is-zoomed {
+  cursor: grab;
+}
+
+.tl-viewer-stage img.is-dragging {
+  cursor: grabbing;
+}
+
+/* 手势进行中不要补间，否则图片会跟手慢半拍 */
+.tl-viewer-stage img.is-gesture {
+  transition: none;
+}
+
+/* ---------- 缩放工具条 ---------- */
+
+.tl-viewer-zoom {
+  position: absolute;
+  right: clamp(0.75rem, 3vw, 1.5rem);
+  bottom: clamp(0.75rem, 3vw, 1.5rem);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--r-pill);
+  background: rgba(12, 14, 26, 0.62);
+}
+
+.tl-viewer-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease);
+}
+
+.tl-viewer-zoom button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.tl-viewer-zoom button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.tl-viewer-zoom-reset {
+  min-width: 56px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.tl-viewer-cap {
+  max-width: 70ch;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.tl-viewer-cap[hidden] {
+  display: none;
+}
+
+.tl-viewer-count {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(0.75rem, 3vw, 1.5rem);
+  transform: translateX(-50%);
+  /* 放大后会压在图上：白字得自带一层底，否则浅色截图上看不见 */
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(12, 14, 26, 0.55);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-viewer-close,
+.tl-viewer-nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(12, 14, 26, 0.62);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+
+.tl-viewer-close[hidden],
+.tl-viewer-nav[hidden] {
+  display: none;
+}
+
+.tl-viewer-close {
+  top: clamp(0.75rem, 3vw, 1.5rem);
+  right: clamp(0.75rem, 3vw, 1.5rem);
+}
+
+.tl-viewer-prev {
+  left: clamp(0.5rem, 2vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tl-viewer-next {
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tl-viewer-close:hover,
+.tl-viewer-nav:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.tl-viewer svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .tl-viewer-stage img {
+    max-height: 68vh;
+  }
+
+  .tl-viewer-close,
+  .tl-viewer-nav {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tl-viewer-zoom button {
+    min-width: 32px;
+    height: 34px;
+    padding: 0 8px;
+  }
+
+  .tl-viewer-zoom-reset {
+    min-width: 50px;
+  }
+}
+
+/* 窄屏上「12 / 47」和右下角的工具条会挤在一起，计数挪到左下 */
+@media (max-width: 560px) {
+  .tl-viewer-count {
+    left: clamp(0.75rem, 3vw, 1.5rem);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-viewer-close,
+  .tl-viewer-nav,
+  .tl-viewer-zoom button {
+    transition: none;
+  }
+
+  .tl-viewer-stage img {
+    transition: none;
+  }
+}
+
+/* ---------- 轮换指示器 ---------- */
+
+.tl-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 10, 20, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  z-index: 3;
+}
+
+.tl-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ease),
+    transform 180ms var(--ease);
+}
+
+.tl-dot.is-on {
+  background: #fff;
+  transform: scale(1.4);
+}
+
+.tl-dot:hover {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.tl-dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.tl-dot-count {
+  margin-left: 2px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .tl-dots {
+    gap: 5px;
+    padding: 4px 9px;
+  }
+
+  .tl-dot {
+    width: 5px;
+    height: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-dot {
+    transition: none;
+  }
+}
+
+/* 图多的块把点缩一点，别让指示器横穿整个相框 */
+.tl-dots.is-many {
+  gap: 4px;
+  padding: 4px 9px;
+}
+
+.tl-dots.is-many .tl-dot {
+  width: 4px;
+  height: 4px;
+}
+
+/* 图多到一排点放不下时，改用进度条：宽度是定值，
+   跟图片数量无关，所以 20 张和 200 张占的地方一样宽。 */
+.tl-dots.is-track {
+  gap: 8px;
+  padding: 6px 11px;
+}
+
+.tl-track {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+}
+
+/* 3px 的细条不好点：上面这层看不见的伪元素把可点击区域撑到 15px 高，
+   横向范围不变，所以点击位置的换算不会被它带偏。 */
+.tl-track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  bottom: -6px;
+}
+
+.tl-track:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.tl-track-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2%;
+  border-radius: 999px;
+  background: #fff;
+  transition: width 300ms var(--ease);
+  /* 填充条不吃点击：否则点到已填充的一段，offsetX 会相对填充条算，位置又歪了 */
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .tl-dots.is-track {
+    gap: 6px;
+    padding: 5px 9px;
+  }
+
+  .tl-track {
+    width: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-track-fill {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   目录 & 回到顶部（DOM 由 timeline.js 生成，所以放在最后）
+   —— 悬在右下角的浮条：左半「目录 08/13」，右半「回顶」，底边是整页进度。
+      面板挂在浮条上方，按时代分组列出十三章。
+
+   配色跟 .tl-note 一套：画布是夜空，但浮条和面板是站点 token，
+   浅色模式是白卡片浮在夜色上，深色模式是一档抬起的深面板——
+   跟 .tl-slides、.tl-photo 只留边框是两回事，那两个是「相框」。
+   ========================================================================== */
+
+.tl-dock {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  /* 顶栏 60、看图器 90：浮条不跟它们抢层级 */
+  z-index: 50;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  /* 整块不接鼠标，只有浮条和面板接：这样面板旁边那片空白
+     点下去仍然落在页面上（也才会被当成「点外面」关掉） */
+  pointer-events: none;
+}
+
+/* 看图器是全屏模态：浮条藏起来，别透过遮罩露一角 */
+html.tl-viewer-open .tl-dock {
+  display: none;
+}
+
+/* ---------- 浮条 ---------- */
+
+.tl-dock-bar {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--c-card-border);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.8);
+  /* 进度条要贴着胶囊的圆角走 */
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.tl-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 15px;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.tl-dock-btn:hover {
+  color: var(--c-ink);
+  background: light-dark(#f4f4f5, #1f242c);
+}
+
+/* 浮条自己裁边，描边往里收才不会被切掉 */
+.tl-dock-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 打开着的时候按下态：不用再猜面板从哪来 */
+.tl-dock[data-open] .tl-dock-open {
+  color: var(--c-ink);
+  background: var(--c-bg);
+}
+
+.tl-dock-top {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-left: 1px solid var(--c-line);
+}
+
+.tl-dock svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tl-dock-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink-3);
+}
+
+.tl-dock-cur {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+.tl-dock-slash {
+  margin: 0 1px;
+  opacity: 0.6;
+}
+
+/* 整页滚动比例：2px 压在胶囊底边，只做提示，不抢眼睛 */
+.tl-dock-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: transform 120ms linear;
+}
+
+/* ---------- 目录面板 ---------- */
+
+.tl-toc {
+  /* 视觉在上、DOM 在下：Tab 从浮条往后走就进目录，跟看的方向一致 */
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  width: 292px;
+  max-height: min(72vh, 640px);
+  border: 1px solid var(--c-card-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.8);
+  /* 圆角要裁住里面那块滚动区 */
+  overflow: hidden;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+.tl-toc.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.tl-toc[hidden] {
+  display: none;
+}
+
+.tl-toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 10px 12px 16px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.tl-toc-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--c-ink);
+}
+
+.tl-toc-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--c-ink-3);
+  transition:
+    background-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.tl-toc-close:hover {
+  background: light-dark(#f4f4f5, #1f242c);
+  color: var(--c-ink);
+}
+
+.tl-toc-body {
+  /* 相对定位：目录项的 offsetTop 要相对这块滚动区算，开面板时才能滚到当前章 */
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 6px 8px;
+  scrollbar-width: thin;
+}
+
+.tl-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 时代分组 ----------
+   三个时代色本来就是这页的语义，目录直接沿用：分开的色再混一遍也不是新颜色。
+   颜色口径跟 .tl-flag 一致：浅色底用原色，深色底提亮到 58%，
+   否则 #333333（MyCreateGift）铺在深面板上等于没有。 */
+
+.tl-toc-group[data-era="ct"] {
+  --dot: #65499b;
+}
+
+.tl-toc-group[data-era="mcg"] {
+  --dot: #333333;
+}
+
+.tl-toc-group[data-era="comet"] {
+  --dot: var(--c-accent);
+}
+
+.tl-toc-group {
+  --era-ink: light-dark(var(--dot), color-mix(in srgb, var(--dot) 58%, #dcdce6));
+}
+
+.tl-toc-era {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 10px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--era-ink);
+}
+
+/* 名字后面接一条同色细线，把「分组」这件事说完，不用再加一条分隔条 */
+.tl-toc-era::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.24;
+}
+
+/* ---------- 目录项 ---------- */
+
+.tl-toc-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.tl-toc-link:hover {
+  background: light-dark(#f4f4f5, #1b1f27);
+  color: var(--c-ink);
+}
+
+/* 当前章：底色 + 实心菱形 + 序号上色，三处同时变，扫一眼就找到自己 */
+.tl-toc-link[aria-current="true"] {
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--era-ink) 10%, transparent);
+}
+
+.tl-toc-link[aria-current="true"] .tl-toc-dot {
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--era-ink) 16%, transparent);
+}
+
+.tl-toc-link[aria-current="true"] .tl-toc-num {
+  color: var(--era-ink);
+}
+
+/* 菱形标记：跟时间轴上的节点同一枚形状 */
+.tl-toc-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--era-ink);
+  transform: rotate(45deg);
+  opacity: 0.5;
+}
+
+.tl-toc-num {
+  flex: none;
+  width: 1.7em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink-3);
+}
+
+.tl-toc-name {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 面板底栏 ---------- */
+
+.tl-toc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+
+.tl-toc-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  transition:
+    background-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.tl-toc-top:hover {
+  background: light-dark(#f4f4f5, #1b1f27);
+  color: var(--c-ink);
+}
+
+.tl-toc-progress {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink-3);
+}
+
+/* ---------- 窄屏：面板铺到两边，浮条收小一档 ---------- */
+
+@media (max-width: 560px) {
+  .tl-dock {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .tl-dock-btn {
+    height: 40px;
+    padding: 0 13px;
+    gap: 7px;
+    font-size: 0.8125rem;
+  }
+
+  .tl-dock-top {
+    width: 40px;
+    padding: 0;
+  }
+
+  .tl-toc {
+    width: 100%;
+    max-height: min(60vh, 520px);
+  }
+}
+
+@media print {
+  .tl-dock {
+    display: none;
+  }
+}

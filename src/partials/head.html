@@ -1,0 +1,44 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" type="image/x-icon" href="favicon.ico?v={{buildId}}" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png?v={{buildId}}" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v={{buildId}}">
+<script>
+  /* 在首帧之前把配色定下来，否则深色用户会看到一闪的白 */
+  (function () {
+    try {
+      var p = localStorage.getItem("comet-theme") || "system";
+      document.documentElement.setAttribute("data-theme-pref", p);
+      if (p !== "system") document.documentElement.setAttribute("data-theme", p);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="assets/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* 站内跳转的落地页：在首帧之前挂上淡入类，否则会先白一下再淡入。
+     标记由 app.js 在离开上一页时写入；原生 view-transition 的浏览器用不到。 */
+  (function () {
+    try {
+      if (sessionStorage.getItem("comet-nav-fade") !== "1") return;
+      sessionStorage.removeItem("comet-nav-fade");
+      document.documentElement.classList.add("is-page-entering");
+    } catch (e) {}
+  })();
+  /* 跨文档过渡的开关必须随 HTML 一起来：写在外部 CSS 里，Chrome 会在
+     落地页样式还没到位时就拍快照，等于没开。规则本身只有一行。 */
+  window.addEventListener("pagereveal", function (e) {
+    if (e.viewTransition) document.documentElement.classList.add("is-vt");
+  });
+</script>
+<style>
+  @view-transition {
+    navigation: auto;
+  }
+</style>
+<link rel="stylesheet" href="assets/css/tokens.css?v={{buildId}}">
+<link rel="stylesheet" href="assets/css/base.css?v={{buildId}}">
+<link rel="stylesheet" href="assets/css/components.css?v={{buildId}}">
+{{pageCss}}

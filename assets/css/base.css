@@ -1,0 +1,299 @@
+/* ==========================================================================
+   base.css — 重置、排版默认值、容器与色带
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+::selection {
+  background: var(--c-selection);
+  color: var(--c-ink);
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--c-solid);
+  color: var(--c-on-solid);
+  font-size: var(--fs-sm);
+  transform: translateY(-160%);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------- 容器 ---------- */
+
+.container {
+  width: min(var(--container), calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  width: min(820px, calc(100% - var(--gutter) * 2));
+}
+
+/* ---------- 色带：通栏与内缩交替，是参考站最值得抄的结构手法 ---------- */
+
+.band {
+  position: relative;
+  padding-block: var(--band-pad);
+}
+
+/* 内页第一块内容要给固定导航让出高度 */
+.band--first {
+  padding-top: calc(var(--nav-h) + var(--band-pad));
+}
+
+.band--inset {
+  margin-inline: 12px;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+
+.band--surface {
+  background: var(--c-surface);
+}
+
+.band--tint {
+  background: var(--c-tint);
+}
+
+.band--dark {
+  background: var(--c-band);
+  color: var(--c-on-band);
+  /* 深色模式下这条带子只比页面亮一档，靠描边把它和页脚分开 */
+  border: 1px solid light-dark(transparent, #2b303a);
+}
+
+@media (max-width: 640px) {
+  .band--inset {
+    margin-inline: 8px;
+    border-radius: var(--r-lg);
+  }
+}
+
+/* ---------- 排版工具类 ---------- */
+
+.t-display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.t-h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.t-h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/* ch 是按「0」的宽度算的，中文字宽差不多是它的 2.5 倍——46ch 在中文里只够
+   放下十八个字，一句话被拦腰截断。中文正文按 em 定量：36em ≈ 每行 36 字。 */
+.t-lead {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--c-ink-2);
+  max-width: 36em;
+  text-wrap: pretty;
+}
+
+.t-body {
+  font-size: var(--fs-body);
+  color: var(--c-ink-2);
+}
+
+.t-sm {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+
+/* 眉标已删除：字号小、字距拉开的一行灰字压在标题上方，是最容易被认出来的
+   模板痕迹。区块的身份交给 h2 和它下面那句 lead，不再另挂一个装饰性标签。 */
+
+.t-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+.accent {
+  color: var(--c-accent);
+}
+
+/* ---------- 段落块 ---------- */
+
+.prose > * + * {
+  margin-top: var(--stack-3);
+}
+
+.prose p {
+  color: var(--c-ink-2);
+}
+
+/* ---------- 跨页面切换：链接跳转时淡入 ---------- */
+
+/* 原生跨文档过渡（Chromium 126+ / Safari 18.2+）：浏览器给新旧两页各拍一张
+   快照，交叉淡入。开关 @view-transition 在 head 里内联（外部 CSS 到得太晚，
+   Chrome 会当没开），这里只管快照怎么动：默认是 250ms 线性淡变，
+   换成和站内一致的缓出。 */
+::view-transition-old(root) {
+  animation: 200ms var(--ease) both page-out;
+}
+
+::view-transition-new(root) {
+  animation: 360ms var(--ease) both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 没有原生过渡的浏览器（Firefox）和 file:// 预览走 app.js 的版本：
+   旧页先淡出，落地页带 .is-page-entering 淡入——类由 head 里的内联脚本
+   在首帧之前挂上，否则会先白一下再淡入。 */
+.is-page-leaving body {
+  opacity: 0;
+  transition: opacity 150ms var(--ease);
+}
+
+.is-page-entering body {
+  animation: page-in 300ms var(--ease) both;
+}
+
+/* ---------- 滚动入场：只做一个方向，避免花活 ---------- */
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--dur-3) var(--ease),
+    transform var(--dur-3) var(--ease);
+}
+
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* view-transition 的伪元素不在 `*` 的匹配范围内，得单独压掉 */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms !important;
+  }
+}

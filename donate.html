@@ -1,1058 +1,354 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!-- 由 src/build.mjs 生成，请改 src/ 下的文件后重新构建 -->
+<!doctype html>
+<html lang="zh-CN" class="no-js">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comet 陆上彗星 - 赞助支持</title>
-    <link rel="icon" href="assets/images/logo.png" type="image/png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    <link rel="stylesheet" type="text/css" href="style.css">
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赞助支持 — Comet 陆上彗星</title>
+<meta name="description" content="服务器、插件、活动都要花钱。这里没有充值入口，也没有付费特权，赞助只用来覆盖运营开销。">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" type="image/x-icon" href="favicon.ico?v=mx60gyb1" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png?v=mx60gyb1" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=mx60gyb1">
+<script>
+  /* 在首帧之前把配色定下来，否则深色用户会看到一闪的白 */
+  (function () {
+    try {
+      var p = localStorage.getItem("comet-theme") || "system";
+      document.documentElement.setAttribute("data-theme-pref", p);
+      if (p !== "system") document.documentElement.setAttribute("data-theme", p);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="assets/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* 站内跳转的落地页：在首帧之前挂上淡入类，否则会先白一下再淡入。
+     标记由 app.js 在离开上一页时写入；原生 view-transition 的浏览器用不到。 */
+  (function () {
+    try {
+      if (sessionStorage.getItem("comet-nav-fade") !== "1") return;
+      sessionStorage.removeItem("comet-nav-fade");
+      document.documentElement.classList.add("is-page-entering");
+    } catch (e) {}
+  })();
+  /* 跨文档过渡的开关必须随 HTML 一起来：写在外部 CSS 里，Chrome 会在
+     落地页样式还没到位时就拍快照，等于没开。规则本身只有一行。 */
+  window.addEventListener("pagereveal", function (e) {
+    if (e.viewTransition) document.documentElement.classList.add("is-vt");
+  });
+</script>
 <style>
-    .container {
-        max-width: 1300px;
-    }
-    .falling-blocks {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        z-index: 0;
-        pointer-events: none;
-    }
-    .bg-decoration {
-        position: fixed;
-        width: 300px;
-        height: 300px;
-        opacity: 0.15;
-        z-index: 0;
-        pointer-events: none;
-    }
-    body {
-        background-color: #183C28;
-        background: linear-gradient(0deg, #183C28 0%, rgb(16, 32, 24) 100%);
-    }
-    .glass-card:hover {
-        background: rgba(24, 60, 40, 0.6);
-    }
-    .donate-card {
-        padding: 25px;
-        margin-bottom: 2rem;
-    }
-    .donate-main {
-        display: grid;
-        padding: 0 2rem 0;
-        margin: 0 auto 0;
-        gap: 2rem;
-        grid-template-columns: 3fr 5fr;
-        margin-top: 4rem;
-    }
-    .donate-main h3 {
-        text-align: center;
-        font-size: 1.3em;
-        margin: 0 0 20px;
-    }
-    .donate-main i {
-        position: relative;
-        bottom: -0.1rem;
-    }
-
-    .qr-card-container {
-        display: flex; 
-        flex-wrap: wrap; 
-        gap: 20px; 
-        justify-content: center;
-    }
-    .qr-card {
-        text-align: center;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        min-width: 220px;
-    }
-    .qr-icon-container {
-        width: 60px;
-        height: 60px;
-        margin: 0 auto 0;
-        background: rgba(0, 0, 0, 0.2);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2px solid rgba(255, 255, 255, 0.05);
-        font-size: 1.6rem;
-        color: var(--primary-light);
-    }
-    .qr-icon {
-        position: relative;
-        bottom: -0.1rem;
-    }
-    .qr-img {
-        width: 180px;
-        height: 180px;
-        object-fit: contain;
-        margin: 0 auto 10px;
-        background: white;
-        padding: 12px;
-        border-radius: 16px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        transition: all 0.2s;
-    }
-    .donate-stats-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 25px;
-        justify-content: space-between;
-        align-items: stretch;
-    }
-    .donate-stats-item {
-        text-align: center;
-        padding: 15px;
-        background: rgba(0,0,0,0.25);
-        border-radius: var(--radius-lg);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        flex-grow: 1;
-        transition: all 0.3s ease;
-    }
-    .donate-stats-item i {
-        font-size: 1rem;
-        margin: 8px 0 0;
-    }
-    .donate-stats-item:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-    .donate-amount {
-        font-size: 1.8rem;
-        margin: 8px 0 0;
-    }
-    .level-badge-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        justify-content: space-between;
-        align-items: stretch;
-        margin-top: 20px;
-    }
-    .level-badge {
-        background: rgba(0, 0, 0, 0.4);
-        border-radius: 40px;
-        padding: 9px 22px 6px;
-        font-size: 0.85rem;
-        display: flex;
-        align-items: center;
-        flex-grow: 1;
-    }
-    .level-badge i {
-        font-size: 1.2rem;
-        margin: auto 16px auto 0;
-        position: relative;
-        bottom: 0.8px;
-    }
-    .level-badge-sub {
-        color: rgba(255, 255, 255, 0.5);
-    }
-    /* 搜索排序栏 */
-    .search-sort-bar {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
-    .sort-buttons button {
-        background: rgba(0, 0, 0, 0.4);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        padding: 6px 18px;
-        border-radius: 40px;
-        color: #eee;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin-right: 8px;
-    }
-
-    .sort-buttons button.active {
-        background: #b983ff;
-        color: #111;
-        border-color: #b983ff;
-    }
-
-    .search-input-wrapper {
-        position: relative;
-    }
-
-    .search-input-wrapper i {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #aaa;
-    }
-
-    .donor-search-input {
-        background: rgba(0, 0, 0, 0.5);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 40px;
-        padding: 8px 18px 8px 40px;
-        color: white;
-        width: 220px;
-        backdrop-filter: blur(4px);
-    }
-
-    .donor-search-input:focus {
-        outline: none;
-        border-color: #b983ff;
-    }
-
-    /* 赞助列表项 */
-    .donors-list {
-        max-height: 550px;
-        overflow-y: auto;
-        padding: 8px 5px 0 8px;
-        background: rgba(0, 0, 0, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 5px;
-    }
-
-    .donor-item {
-        background: rgba(24, 60, 40, 0.5);
-        backdrop-filter: blur(4px);
-        border-radius: 18px;
-        padding: 16px 20px;
-        margin-bottom: 12px;
-        margin-right: 6px;
-        border-left: 5px solid var(--emerald);
-        transition: all 0.2s;
-    }
-
-    .donor-item:hover {
-        background: rgba(30, 73, 49, 0.8);
-        transform: translateX(5px);
-    }
-
-    .donor-header {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 8px;
-    }
-
-    .donor-name {
-        font-size: 1.2rem;
-        font-weight: bold;
-        letter-spacing: 0.5px;
-    }
-
-    .donor-amount {
-        color: #b983ff;
-        font-weight: bold;
-        font-size: 1.1rem;
-    }
-
-    .donor-message {
-        color: rgba(255, 255, 255, 0.85);
-        font-size: 0.9rem;
-        margin: 8px 0 6px;
-        padding-left: 12px;
-        border-left: 2px solid rgba(90, 189, 60, 0.5);
-        word-break: break-word;
-    }
-
-    .donor-date {
-        font-size: 0.7rem;
-        color: rgba(255, 255, 255, 0.6);
-        margin-top: 10px;
-    }
-
-    .donor-date i {
-        position: relative;
-        bottom: 0rem;
-    }
-
-    .btn-loadmore {
-        background: rgba(0, 0, 0, 0.4);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        padding: 10px 24px;
-        border-radius: 40px;
-        color: white;
-        cursor: pointer;
-        transition: 0.2s;
-        margin-top: 20px;
-        width: 100%;
-    }
-
-    /* 滚动条 */
-    .donors-list::-webkit-scrollbar {
-        width: 5px;
-    }
-    .donors-list::-webkit-scrollbar-track {
-        background: #1a3a2a;
-        border-radius: 10px;
-    }
-    .donors-list::-webkit-scrollbar-thumb {
-        background: #b983ff;
-        border-radius: 10px;
-    }
-
-    .btn-loadmore:hover {
-        background: #b983ff;
-        color: #111;
-    }
-
-    .faq-item {
-        background: rgba(0,0,0,0.2);
-        border-radius: 16px;
-        padding: 14px 18px;
-        margin-bottom: 12px;
-        transition: all 0.2s;
-    }
-    
-    .faq-item:hover {
-        background: rgba(0,0,0,0.35);
-    }
-
-    .faq-item a:link {
-        color: gold;
-        text-decoration: underline;
-    }
-    .faq-item a:hover {
-        color: #d4af37;
-        text-decoration: underline;
-    }
-    .faq-item a:visited {
-        color: gold;
-        text-decoration: none;
-    }
-
-    @media (max-width: 1024px) {
-    .donate-main {
-        grid-template-columns: 1fr;
-        gap: 0;
-        margin-top: 2rem;
-    }
-    @media (max-width: 768px) {
-        .intro-card {
-            margin: 0;
-            margin-bottom: 20px;
-        }
-        .glass-card:hover {
-            transform: unset;
-        }
-        .donate-main {
-            padding: 0;
-            margin-top: 0;
-        }
-        .donate-card {
-            margin-bottom: 20px;
-        }
-        .level-badge-container {
-            flex-direction: column;
-            gap: 8px;
-        }
-        .search-sort-bar {
-            flex-direction: column;
-            align-items: stretch;
-        }
-        .donor-search-input {
-            width: 100%;
-        }
-        .level-badges {
-            flex-direction: column;
-            gap: 8px;
-        }
-    }
-}
+  @view-transition {
+    navigation: auto;
+  }
 </style>
-<body>
-    <div class="loader" id="siteLoader">
-        <div class="minecraft-loader">
-            <div class="minecraft-loader-block"></div>
-            <div class="minecraft-loader-block"></div>
-            <div class="minecraft-loader-block"></div>
-            <div class="minecraft-loader-block"></div>
+<link rel="stylesheet" href="assets/css/tokens.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/base.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/components.css?v=mx60gyb1">
+<link rel="stylesheet" href="assets/css/pages.css?v=mx60gyb1">
+</head>
+<body data-since="2022-02-16">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="index.html" aria-label="陆上彗星 首页">
+      <img class="brand-mark" src="assets/img/logo.png?v=mx60gyb1" alt="" width="26" height="26" decoding="async">
+      <!-- 品牌字标（COMET），颜色见 tokens.css 的 --wm-* 变量；改图请改这个文件 -->
+<svg class="brand-word" viewBox="0 0 1024 251" aria-hidden="true" focusable="false"><defs><linearGradient id="wm-grad-nav" gradientUnits="userSpaceOnUse" x1="884.3" y1="106.5" x2="941" y2="95.1"><stop offset="0" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top-3)"/><stop offset="1" stop-color="var(--wm-top-3)"/></linearGradient></defs><path fill="var(--wm-shadow)" d="M100.5 41.1h101.2l4.1-22.1 9.5 27.9-3.9 21.8h-26.1l-.3-.9h-46.1l.4.9h-26.1l-25 108.1h-20.4zm174.4 41.7l5.9-41.7h50.6l-3.1 27.6h-40.1l-5.5 41zm237.3 1.4h-1.1l.6-43.1.7 27.6zm-1.8 45.1h53.1l-.8 26.2h-51.5zm51.1-60.6l.8-27.6.6 43.1h-1.2zm50.9 42.4h-49.2l-.3-26.9h51.8l6 142.4.9.1-2.6 24.2h-.9v.1h-.1zm80.2 20.6l.2-.8-1.6-19.3-.2.9-3.5-43.8-.1-.4.1-.3-.3-3.8 3.7-23.2 1 .1 3.8 44.5-.1.8 1.8 18.7 10.4 121.5-.5 2.4 1 .2-4.9 21.7h-.9v.1h-.1zm60-2.4h53l-8.1 26.2h-42zm-10.1-88.2h101.2l-8.8 27.6h-89.2zm-131.4-41.1l1.8 41.1h-3.3l-.6-13zm300.5 68.7v-.1h-.2l-.7-.3 12.1-27.2 39.6 185.5-13.6 24.4zm98.3 0h-29.8l-6.7-27.6h50.6zm-59.9 182.2h-1l-.1.1h-.1l12.3-22 .8.4zm-494.1.1v-.1h-1l-2.6-24.2 1-.1 6-142.4h51.8l-.4 26.9h-49.1zm-84.3 0h-.1v-.1h-1l-4.8-21.7.9-.2-.5-2.4 17.8-207.6.1.9 1.6-17.7 4 26.3-1.5 17.6.2.8zm-204-21.6l.9-.4 10.6 22h-.1v-.1h-1zm-.2-2.8l9.2-49.8 11.2 25.3-8.7 48.9z"/><path fill="var(--wm-gray)" d="M125.8 41.1h50.6l10.5 27.6h-49.2zm79.8-20.8l3.8-20.3 9.2 28.1-3.5 20.1zm69.1 63.9l3.1-21.8 7.6 27.2-2.9 21.5zm109.1-63.9l1.7-20.3 4.3 28.1-1.6 20.1zm79-20.3l2.1 28.1-.5 13h-3.3zm147.6 41.1h-.8l-.6-13 2.1-28.1.9 20.3zm73.7-13l4.3-28.1 3.5 41.1-4.4 27.6zm8.6 105l-1.8-22 4.7-26.9 1.9 22.3zm117.6-64.4h-49.1l6.6-27.6h50.6zm101.3 0h-49.1l-7.2-40.6 9.3-28.1 7.6 41.1h50.6zm73.7 0h-5.2l-6.7-27.6h25.3z"/><path fill="var(--wm-face)" d="M67.8 176.8h108.8l-9.2 49.8h-167.4l13.4-49.8v-.1l36.5-135.6.1-.1 11-41h148.4l-7.7 41.1h-101.2zm298.3 49.8h-167.3l8.4-49.8v-.1l23-135.6v-.1l7-41h148.3zm-34.7-185.5h-50.6l-6.1 43.1.7 2.3-12.7 89.3h10.9v.4l-.1.5h.1v.1h42.4zm81.9-41.1h49.5l-1.7 41.1h3.3 47.3v.2l-.6 42.9h-51.8l-6 142.4v1h-55.5l-.2-.9h-.1v-.1zm284.2 106.5l-1.9-22.3-3.7-43.2-3.5-41h148.4l6.9 41.1h-101.2l4.9 43.1h.1 51.7l6.4 45.1h-53l5.3 47.5h108.8l8.5 49.8h-167.4zm-21.1 120.1v.1h-.1l-.1.9h-55.5v-1l-6-142.4h-51.8l.6 45.1h-53.1l.7-45.1h51.8l-.6-43.1h50.6l-1.8-41.1h49.5zm246.4-185.5h-50.6l-7.6-41.1h148.3l11.1 41.1h-50.6l44.7 185.5h-55.7z"/><path fill="var(--wm-face-3)" d="M1.7 229h166.8l10.6 22h-162zm207.8 22l-9.7-22h166.8l5 22zm188-24.4h55.8l2.6 24.4h-54zm223.2 0h55.7l-4.4 24.4h-54zm253.5 2.4l-9.8 22h-162l4.9-22zm128.6 22h-54l12.3-22h55.6z"/><path fill="var(--wm-face-2)" d="M0 226.6h167.4l1.5 3.1h-166.7zm198.8 0h167.3l.7 3.1h-166.7zm198.7 0h55.8l.3 3.1h-55.5zm223.2 0h55.7l-.5 3.1h-55.6zm253.1 3.1h-166.7l.7-3.1h167.4zm88.6-3.1h55.7l-1.9 3.1h-55.6z"/><path fill="var(--wm-top-2)" d="M65.6 0h143.8l-3.8 20.3h-25l-4.2 20.8h-50.6l4.8-20.8h-25l-5.1 20.8h-45.8zm209.1 84.2h-25.9l3.4-21.8h25.6zm109.1-63.9h-25l-.2 1.3-1.9 19.5h-19l-.1 1.3h-6.3l2.5-22.1h-50.1l-2.9 20.8h-25.3l3.2-20.8h-20.3l3.4-20.3h143.7zm77.3 20.8h-25.3l1.1-20.8h-20.3l1.4-20.3h44.8zm24.7 21.3h-25.6l.9-21.3h25.3zm151.2-42.1h-20.3l-.9-20.3h44.8l2.9 41.1h-25.3zm4.8 86.2h26.2l1.6 22.8h-26.5zm81.9 0h-21.2l-2-22.3h21zm41.5-86.2h-25l2.3 20.8h-45.8l-3.6-41.1h143.7l3.4 20.3h-25l3.2 20.8h-50.6zm178.2 0h-25l4.4 20.8h-45.9l-7.7-41.1h143.7l5.5 20.3h-25l5.3 20.8h-25.3l5.1 21.3h-25.6zm14.5 63.9h25.9l5.4 22.3h-26.2z"/><path fill="url(#wm-grad-nav)" d="M864.6 0h6.2l7.7 41.1h-6.3zm58.2 41.1h6.3l40.2 185.5h-6.9z"/><path fill="var(--wm-top-3)" d="M50.3 39.8h6.3l-49.6 186.8h-7zm183.6-20.8h6.3l-34.5 207.6h-6.9zm97.5 22.1h6.3l-14.9 135.7h-6.8zm80.6-22.1h6.3l-13.8 207.6h-7zm99.1 65.2h6.4l-.4 45.1h-6.7zm51.2-43.1h6.3l.7 43.1h-6.4zm49.6-22.1h6.3l1 22.1h-6.3zm2.8 65.2h6.5l6.4 142.4h-6.9zm82.7 20.9h6.6l10.8 121.5h-7zm-5.6-65.3h6.3l4.1 45.8h-6.5z"/><path fill="var(--wm-top)" d="M61 0h6.2l-10.9 41.1h-6.4zm176.2 0h6.2l-3.4 20.3h-6.3zm176.1 0h6.2l-1.3 20.3h-6.3zm197.8 0h6.2l1 20.3h-6.3zm77.3 0h6.2l3.7 41.1h-6.4zm7.2 84.2h6.5l2 22.3h-6.6z"/></svg>
+
+    </a>
+
+    <ul class="nav-links">
+            <li><a href="team.html">玩家团体</a></li>
+      <li><a href="timeline.html">时间线</a></li>
+      <li><a href="donate.html" aria-current="page">赞助支持</a></li>
+      <li><a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a></li>
+    </ul>
+
+    <div class="nav-end">
+      <div class="theme-switch">
+        <button class="theme-btn" type="button" aria-label="配色：跟随系统" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu" data-theme-btn>
+          <span class="theme-ico" aria-hidden="true">
+            <svg class="theme-ico-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" stroke-linecap="round"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
+            <svg class="theme-ico-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+            <svg class="theme-ico-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"/></svg>
+          </span>
+        </button>
+        <div class="theme-menu" id="theme-menu" role="group" aria-label="配色方案" hidden>
+          <button type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+          <button type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
         </div>
+      </div>
+      <a class="btn btn--sm btn--dark" href="404.html">加入服务器</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-sheet">
+        菜单
+      </button>
     </div>
+  </nav>
 
-    <div class="bg-decoration deco-1"></div>
-    <div class="bg-decoration deco-2"></div>
-    <div class="bg-decoration deco-3"></div>
-    <div class="bg-decoration deco-4"></div>
-    <div class="bg-decoration deco-diamond"></div>
-    <div class="bg-decoration deco-gold"></div>
-    <div class="bg-decoration deco-redstone"></div>
-    <div class="minecraft-bg"></div>
-    <div class="falling-blocks" id="fallingBlocks"></div>
+  <div class="nav-sheet" id="nav-sheet" hidden>
+        <a href="team.html">玩家团体</a>
+    <a href="timeline.html">时间线</a>
+    <a href="donate.html" aria-current="page">赞助支持</a>
+    <a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a>
+    <div class="sheet-theme" role="group" aria-label="配色方案">
+      <span>配色</span>
+      <button type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+    </div>
+  </div>
+</header>
 
-    <header id="header">
-        <div class="container">
-            <nav class="navbar">
-                <a href="#" class="logo">
-                    <img src="assets/images/server-logo.png" alt="服务器 Logo">
-                    <div class="logo-text">陆上<span>彗星</span></div>
-                </a>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="index.html#home">首页</a></li>
-                    <li><a href="./team.html">玩家团体</a></li>
-                    <li><a href="./timeline.html">时间线</a></li>
-                    <li><a href="#donate">赞助支持</a></li>
-                    <li><a href="https://doc.mccomet.top/" target="_blank">文档站</a></li>
-                    <li><a href="index.html#join-us">加入服务器</a></li>
-                </ul>
-                <div class="mobile-toggle" id="mobileToggle">
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                </div>
-            </nav>
-        </div>
-    </header>
+<main id="main">
 
+  <section class="band page-hero" aria-labelledby="donate-title">
     <div class="container">
-        <section id="donate" style="padding-top: 160px;">
-            <h2 class="section-title">赞助支持我们的<span>服务器</span></h2>
-            <p class="section-subtitle">你的每一份支持，都能帮助服务器持续运营和发展，为大家提供更好的游戏体验</p>
-            <div class="intro">
-                <div class="intro-card glass-card">
-                    <div class="intro-icon-container">
-                        <i class="fa fa-heart"></i>
-                    </div>
-                    <h3>为什么需要赞助？</h3>
-                    <p>服务器的运行需要服务器租赁、维护等费用。你的每一份赞助都将用于服务器的维护与支持我们创作，
-                    为大家提供更优质的游戏体验。所有赞助金额将公开透明地用于服务器运营。</p>
-                    <div class="intro-tips">
-                        <div class="intro-tips-text">
-                            <i class="fa fa-check-circle"></i>
-                            <span>服务器租赁费用</span>
-                        </div>
-                        <div class="intro-tips-text">
-                            <i class="fa fa-check-circle"></i>
-                            <span>插件和功能升级</span>
-                        </div>
-                        <div class="intro-tips-text">
-                            <i class="fa fa-check-circle"></i>
-                            <span>举办活动和奖励</span>
-                        </div>
-                        <div class="intro-tips-text">
-                            <i class="fa fa-check-circle"></i>
-                            <span>支持我们的创作</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        
-        <!-- 双栏布局：左侧二维码 + 右侧统计/列表 -->
-        <section id="donate-main" class="donate-main">
-            <!-- 左侧：赞助方式（微信+支付宝） -->
-            <div style="grid-area: 1 1;">
-                <div class="donate-card glass-card">
-                    <h3><i class="fas fa-qrcode"></i> 赞助方式</h3>
-                    <div class="qr-card-container">
-                        <!-- 微信支付卡片 -->
-                        <div class="qr-card">
-                            <div class="qr-icon-container">
-                                <div class="qr-icon"><i class="fab fa-weixin" style="color: #2DC100;"></i></div>
-                            </div>
-                            <h4 style="margin: 12px 0;">微信支付</h4>
-                            <img id="wechat-qrcode" class="qr-img" src="./assets/images/微信收款码.png" alt="微信收款码">
-                            <p class="intro-tips-text" style="font-size: 0.8rem;">扫码后备注<b>你的昵称+留言</b></p>
-                        </div>
-                        <!-- 支付宝卡片 -->
-                        <div class="qr-card">
-                            <div class="qr-icon-container">
-                                  <div class="qr-icon"><i class="fab fa-alipay" style="color: #1677FF;"></i></div>
-                            </div>
-                            <h4 style="margin: 12px 0;">支付宝</h4>
-                            <img id="alipay-qrcode" class="qr-img" src="./assets/images/支付宝收款码.png" alt="支付宝收款码">
-                            <p class="intro-tips-text" style="font-size: 0.8rem;">扫码后备注<b>你的昵称+留言</b></p>
-                        </div>
-                    </div>
-                    <div class="intro-tips" style="margin-top: 15px;">
-                        <div class="intro-tips-text"><i class="fa fa-star"></i>
-                            <span>10元以上可显示留言</span>
-                        </div>
-                        <div class="intro-tips-text"><i class="fa fa-clock"></i>
-                            <span>24h内审核显示</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="donate-card glass-card">
-                    <h3><i class="fas fa-list-ol"></i> 赞助指南</h3>
-                    <ol style="margin-top: 18px; padding-left: 20px; color: rgba(255,255,255,0.85);">
-                        <li>选择微信或支付宝扫描上方二维码</li>
-                        <li>输入金额（≥10元可显示留言内容）</li>
-                        <li>备注栏填写：<strong>你的昵称 + 想说的话</strong>（例如：彗星玩家_祝服务器越来越好）</li>
-                        <li>完成支付，管理员审核后自动展示在赞助榜</li>
-                    </ol>
-                    <div class="intro-tips">
-                        <div class="intro-tips-text" style="margin-top: 20px;">
-                            <i class="fa fa-shield-alt"></i> 所有赞助均用于服务器运营，公开透明。
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 右侧：统计 + 等级 + 赞助列表 + 常见问题 -->
-            <div style="grid-area: 1 2;">
-                <div class="donate-card card-dark glass-card">
-                    <h3><i class="fas fa-chart-line"></i> 赞助统计</h3>
-                    <div class="donate-stats-container">
-                        <div class="donate-stats-item">
-                            <i class="fas fa-coins" style="font-size: 28px; color: var(--gold);"></i>
-                            <p style="margin-top: 8px; font-size: 0.9rem;">总赞助金额</p>
-                            <p class="donate-amount" id="totalAmount" style="color: #DDD605;">¥0</p>
-                        </div>
-                        <div class="donate-stats-item">
-                            <i class="fas fa-users" style="font-size: 28px; color: var(--primary-light);"></i>
-                            <p style="margin-top: 8px; font-size: 0.9rem;">赞助人数</p>
-                            <p class="donate-amount" id="donorCount" style="color: #55FFFF">0</p>
-                        </div>
-                        <div class="donate-stats-item">
-                            <i class="fas fa-calendar-alt" style="font-size: 28px; color: var(--emerald);"></i>
-                            <p style="margin-top: 8px; font-size: 0.9rem;">最新赞助</p>
-                            <p id="lastUpdate" class="donate-amount" style="color: #55FF55">--</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="donate-card glass-card">
-                    <h3><i class="fas fa-atom"></i> 赞助等级说明</h3>
-                    <div class="level-badge-container">
-                        <div class="level-badge">
-                            <i class="fas fa-gem" style="color: #5EEBD2;"></i>
-                            <div>
-                                <span>钻石赞助者</span>
-                                <div class="level-badge-sub">100元以上</div>
-                            </div>
-                        </div>
-                        <div class="level-badge"><i class="fas fa-crown" style="color: #d4af37;"></i>
-                            <div>
-                                <span>黄金赞助者</span>
-                                <div class="level-badge-sub">50-99元</div>
-                            </div>
-                        </div>
-                        <div class="level-badge"><i class="fas fa-medal" style="color: #dadada;"></i>
-                            <div>
-                                <span>白银赞助者</span>
-                                <div class="level-badge-sub">10-49元</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="donate-card glass-card">
-                    <h3 style="margin-bottom: 0.2rem;"><i class="fas fa-trophy"></i> 赞助列表</h3>
-                    <div style="font-size: 0.8rem; text-align: center; margin-bottom: 0.8rem; opacity: 0.8;">
-                        感谢所有支持服务器的玩家
-                    </div>
-
-                    <!-- 搜索和排序栏 -->
-                    <div class="search-sort-bar">
-                        <div class="sort-buttons">
-                            <button id="sortByAmount" class="sort-btn">💰 按金额</button>
-                            <button id="sortByDate" class="sort-btn active">🕒 按时间</button>
-                        </div>
-                        <div class="search-input-wrapper">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="searchInput" class="donor-search-input" placeholder="搜索赞助者ID或留言...">
-                        </div>
-                    </div>
-
-                    <!-- 列表容器 -->
-                    <div id="donorsList" class="donors-list">
-                        <div style="text-align: center; padding: 40px;">
-                            <i class="fas fa-circle-notch fa-spin" style="font-size: 28px;"></i>
-                            <p style="margin-top: 12px;">正在加载赞助记录...</p>
-                            <p style="opacity: 0.7; font-size: 0.9rem; margin-top: 3px;">如果长时间未加载出来，请联系管理员。</p>
-                        </div>
-                    </div>
-
-                    <!-- 加载更多按钮 -->
-                    <button id="loadMoreBtn" class="btn-loadmore">
-                        <i class="fas fa-arrow-down" style="margin: 0 5px 0 0;"></i> 加载更多
-                    </button>
-                </div>
-
-                <div class="donate-card card-dark glass-card" style="padding: 25px;">
-                    <h3><i class="fas fa-question-circle"></i> 常见问题</h3>
-                    <div style="margin-top: 20px;">
-                        <div class="faq-item">
-                            <strong><i class="fas fa-gift"></i> 赞助后有什么福利？</strong>
-                            <p style="font-size: 0.85rem; margin-top: 6px;">所有赞助者可私聊群主定制群头衔，除此之外无任何影响平衡的奖励，纯属支持服务器运营。</p>
-                        </div>
-                        <div class="faq-item">
-                            <strong><i class="fas fa-comment"></i> 留言会显示在哪里？</strong>
-                            <p style="font-size: 0.85rem; margin-top: 6px;">单次赞助在10元以上的留言会出现在本页赞助列表，经管理员审核后展示。若玩家多次赞助，则显示最近一次的留言。</p>
-                        </div>
-                        <div class="faq-item">
-                            <strong><i class="fas fa-clock"></i> 如何确认我的赞助已被收到？</strong>
-                            <p style="font-size: 0.85rem; margin-top: 6px;">每日晚间统一审核处理，管理员会通过邮件或社区私信与你确认，赞助榜同步更新。</p>
-                        </div>
-                        <div class="faq-item">
-                            <strong><i class="fas fa-table"></i> 记录不是公开透明的嘛？去哪看？</strong>
-                            <p style="font-size: 0.85rem; margin-top: 6px;">您可访问 <a href="https://doc.mccomet.top/server/account.html" target="_blank">服务器文档站</a> 查看我们的财务数据。</p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
+      <h1 class="page-title" id="donate-title">四年免费，<br><span class="accent">不等于零成本</span></h1>
+      <p class="t-lead page-lede">
+        服务器、插件、活动，一年下来是实打实的开销。这里没有充值入口，也没有付费特权——
+        赞助只用来填这些，不换任何游戏内优势。
+      </p>
     </div>
+  </section>
 
-    <div class="btn-group">
-        <a href="index.html" class="btn btn-primary" style="margin: 90px 0 90px 0;">
-            <i class="fas fa-angle-left"></i>返回官网
-        </a>
+  <section class="band band--full" aria-labelledby="where-title">
+    <div class="container">
+      <div class="sec-head sec-head--roomy">
+        <h2 class="t-h2" id="where-title">每一笔都花在这四件事上</h2>
+        <p class="t-lead">没有工资，没有分成。收到的钱只走下面这几条路。</p>
+      </div>
+
+      <ul class="claims claims--four">
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>
+          </span>
+          <h3>服务器租赁</h3>
+          <p>机器、带宽、异地备份。这是每个月的固定支出，也是最大的一块。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5H5.5A1.5 1.5 0 0 0 4 5v4.5h3.5a2.5 2.5 0 1 1 0 5H4V19a1.5 1.5 0 0 0 1.5 1.5H10v-3.6a2.5 2.5 0 1 1 5 0v3.6h4.5A1.5 1.5 0 0 0 21 19v-4.5h-3.5a2.5 2.5 0 1 1 0-5H21V5a1.5 1.5 0 0 0-1.5-1.5H15v3.6a2.5 2.5 0 1 1-5 0Z"/></svg>
+          </span>
+          <h3>插件与功能</h3>
+          <p>正版插件授权、定制功能开发，以及每次版本更新后的适配。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 4H4.5v2.5A3.5 3.5 0 0 0 8 10M17 4h2.5v2.5A3.5 3.5 0 0 1 16 10"/><path d="M12 14v4M8.5 21h7"/></svg>
+          </span>
+          <h3>活动与奖励</h3>
+          <p>建筑比赛、开荒活动的奖品，以及每年那些临时起意的小活动。</p>
+        </li>
+        <li class="claim">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l3.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/><path d="M14.5 6.5l3 3"/><path d="M13 3.5l7.5 7.5"/></svg>
+          </span>
+          <h3>创作与宣传</h3>
+          <p>宣传帖、视频剪辑、服务器 Logo 这些创作上的开销。</p>
+        </li>
+      </ul>
     </div>
+  </section>
 
-    <div class="minecraft-divider"></div>
+  <section class="band band--inset band--tint" id="pay" aria-labelledby="pay-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="pay-title">扫这两个码</h2>
+        <p class="t-lead">金额随意。10 元以上可以附一句留言，审核后会出现在下面的名单里。</p>
+      </div>
 
-    <footer>
-        <div class="container">
-            <div class="footer-top">
-                <div class="footer-col">
-                    <div class="footer-logo">
-                        <img src="assets/images/server-logo.png" alt="服务器 Logo">
-                        <div class="footer-logo-text">Comet <span> 陆上彗星</span></div>
-                    </div>
-                    <p class="footer-desc">Comet（陆上彗星）是基于 Minecraft 基岩版环境（BDS）运维的云服务器群组。我们设置有生存服务器、小游戏服务器等，以丰富玩家的游戏体验，但我们仍然以打造稳定、清爽、原汁原味的基岩版生存服务器为主。</p>
-                    <div class="footer-social">
-                        <a href="javascript:void(0)" class="social-icon copy-contact" data-copy="674767893"><i class="fab fa-qq"></i></a>
-                        <a href="javascript:void(0)" class="social-icon copy-contact" data-copy="https://space.bilibili.com/535053377"><i class="fab fa-bilibili"></i></a>
-                        <a href="javascript:void(0)" class="social-icon copy-contact" data-copy="达达源"><i class="fab fa-tiktok"></i></a>
-                    </div>
-                </div>
-                <div class="footer-col">
-                    <h3 class="footer-title">快速链接</h3>
-                    <ul class="footer-links">
-                        <li><a href="https://doc.mccomet.top/" target="_blank">服务器文档站</a></li>
-                        <li><a href="./team.html#admin-group">服务器管理组</a></li>
-                        <li><a href="#">支持我们</a></li>
-                        <li><a href="https://uniteban.megastudio.cn/" target="_blank">UniteBan 联合封禁</a></li>
-                        <li><a href="https://klpbbs.com/thread-117741-1-1.html" target="_blank">苦力怕论坛宣传帖</a></li>
-                        <li><a href="https://www.minebbs.com/threads/comet.24000/" target="_blank">MineBBS宣传帖</a></li>
-                        <li><a href="https://www.bilibili.com/opus/1171471653064933381?spm_id_from=333.1387.0.0" target="_blank">BiliBili宣传帖</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-col">
-                    <h3 class="footer-title">推荐服务器</h3>
-                    <ul class="footer-links">
-                        <li><a href="https://doc.mccomet.top/server/subs/main.html" target="_blank">Comet 生存服务器</a></li>
-                        <li><a href="https://doc.mccomet.top/server/subs/cge.html" target="_blank">Comet 枪战服务器</a></li>
-                        <li><a href="https://server.feather.qzz.io" target="_blank">Comet Java 私服</a></li>
-                        <li><a href="https://qm.qq.com/q/cMJbLsZi6c" target="_blank">SlimeCraft 互通服</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h3 class="footer-title">联系我们</h3>
-                    <ul class="footer-contact">
-                        <li><i class="fas fa-envelope"></i> 服务器邮箱: createtop@yeah.net</li>
-                        <li><i class="fab fa-qq"></i> QQ群: 674767893</li>
-                        <li><i class="fas fa-headset"></i>在线时间: 7*24运行</li>
-                        <li><i class="fas fa-map-marker-alt"></i> 中国·江苏</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <div class="server-uptime" id="serverUptime"></div>
-                <p class="copyright">&copy; 2026 Comet Minecraft 服务器. 保留所有权利. Minecraft是Mojang Studios的商标，本站与Mojang和Microsoft没有从属关系。</p>
-            </div>
+      <div class="pay-layout">
+        <div class="pay-grid">
+          <figure class="pay-card">
+            <figcaption>微信支付</figcaption>
+            <img src="assets/img/wechat-qr.png" alt="微信收款码" width="593" height="593" loading="lazy">
+            <p>扫码后记得备注 <b>昵称 + 留言</b></p>
+          </figure>
+          <figure class="pay-card">
+            <figcaption>支付宝</figcaption>
+            <img src="assets/img/alipay-qr.png" alt="支付宝收款码" width="450" height="450" loading="lazy">
+            <p>扫码后记得备注 <b>昵称 + 留言</b></p>
+          </figure>
         </div>
-    </footer>
 
-    <div class="back-to-top" id="backToTop">
-        <i class="fas fa-chevron-up"></i>
+        <ol class="steps pay-steps">
+          <li class="step">
+            <span class="num">01</span>
+            <h3>扫码</h3>
+            <p>微信或支付宝，扫左边任意一个。</p>
+          </li>
+          <li class="step">
+            <span class="num">02</span>
+            <h3>填金额</h3>
+            <p>多少都行，10 元以上才带留言。</p>
+          </li>
+          <li class="step">
+            <span class="num">03</span>
+            <h3>写备注</h3>
+            <p>昵称加一句话，比如「彗星玩家_祝服务器越来越好」。</p>
+          </li>
+          <li class="step">
+            <span class="num">04</span>
+            <h3>等审核</h3>
+            <p>每日晚间统一处理，通过后出现在名单里。</p>
+          </li>
+        </ol>
+      </div>
+
+      <p class="pay-note">
+        所有赞助只用于服务器运营，账目公开；金额多少都不影响游戏内的任何数值。
+      </p>
     </div>
-    <div class="notification-container" id="notificationContainer"></div>
+  </section>
 
-    <script>
-        let allDonors = null;
-        // 当前分页相关
-        let currentPage = 1;
-        const pageSize = 8;
-        let currentSort = "date";     // 'date' 或 'amount'
-        let currentSearch = "";
+  <section class="band band--full" aria-labelledby="tier-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="tier-title">三个档，只是一个称呼</h2>
+        <p class="t-lead">按单次金额分档，只影响名单里的叫法，不影响游戏内任何东西。</p>
+      </div>
 
-        // 辅助函数：格式化日期
-        function formatDate(dateStr) {
-            return dateStr;
-        }
+      <ul class="tier-list">
+        <li class="tier">
+          <span class="tier-name">钻石赞助者</span>
+          <span class="tier-range">100 元以上</span>
+        </li>
+        <li class="tier">
+          <span class="tier-name">黄金赞助者</span>
+          <span class="tier-range">50 – 99 元</span>
+        </li>
+        <li class="tier">
+          <span class="tier-name">白银赞助者</span>
+          <span class="tier-range">10 – 49 元</span>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-        // 获取过滤+排序后的数据
-        function getFilteredAndSorted() {
-            let filtered = allDonors.filter(d => 
-                d.name.toLowerCase().includes(currentSearch.toLowerCase()) ||
-                d.message.toLowerCase().includes(currentSearch.toLowerCase())
-            );
-            // 排序
-            if (currentSort === "amount") {
-                filtered.sort((a, b) => b.amount - a.amount);
-            } else {
-                filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
-            }
-            return filtered;
-        }
+  <section class="band band--inset band--surface" id="list" aria-labelledby="list-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="list-title">赞助名单</h2>
+        <p class="t-lead">按时间倒序。同一个人多次赞助，只显示最近一次的留言。</p>
+        <p class="donor-summary">
+          <span>累计 <b data-total>—</b></span>
+          <span>共 <b data-count>—</b></span>
+          <span>最近 <b data-latest>—</b></span>
+        </p>
+      </div>
 
-        // 渲染统计信息
-        function updateStats() {
-            const filtered = getFilteredAndSorted(); // 注意统计应基于全部数据（不过一般统计全体赞助者，不随搜索变化）
-            // 但按设计，统计总额和人数应该是全部数据，不受搜索影响更合理。这里使用全部数据。
-            const totalAmount = allDonors.reduce((sum, d) => sum + d.amount, 0);
-            const donorCount = allDonors.length;
-            const lastDate = allDonors.length ? [...allDonors].sort((a,b)=>new Date(b.date)-new Date(a.date))[0].date : "--";
-            document.getElementById("totalAmount").innerText = `¥${totalAmount}`;
-            document.getElementById("donorCount").innerText = donorCount;
-            document.getElementById("lastUpdate").innerText = lastDate;
-        }
+      <ol class="donor-list" data-donors aria-live="polite">
+        <li class="donor-empty">正在加载赞助记录…</li>
+      </ol>
+    </div>
+  </section>
 
-        // 渲染列表（分页）
-        function renderList() {
-            const filtered = getFilteredAndSorted();
-            const start = (currentPage - 1) * pageSize;
-            const paged = filtered.slice(0, start + pageSize);
-            const container = document.getElementById("donorsList");
-            if (!container) return;
+  <section class="band band--full" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="t-h2" id="faq-title">赞助之前，先看这四条</h2>
+      </div>
 
-            if (paged.length === 0) {
-                container.innerHTML = `
-                    <div style="text-align:center; padding:40px;"><i class="fas fa-inbox" style="font-size:1.5rem; margin-bottom:1rem;">
-                    </i><p>这里好像没有赞助记录...</p>
-                    <p style="opacity: 0.7; font-size: 0.9rem; margin-top: 3px;">成为第一个支持服务器的玩家吧！</p>
-                    </div>`;
-                return;
-            }
+      <div class="faq">
+        <details>
+          <summary>赞助后有什么福利？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">所有赞助者可以私聊群主定制群头衔。除此之外没有任何影响平衡的奖励——服务器是公益运营的，赞助买不到游戏里的东西。</div>
+        </details>
+        <details>
+          <summary>留言会显示在哪里？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">单次赞助 10 元以上的留言，会经管理员审核后显示在本页的名单里。如果同一个人赞助了多次，只展示最近一次的那条。</div>
+        </details>
+        <details>
+          <summary>怎么确认我的赞助已经被收到？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">每日晚间统一审核处理。管理员会通过邮件或社区私信与你确认，名单也会同步更新。</div>
+        </details>
+        <details>
+          <summary>账目是公开的吗？去哪看？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">是。收支记录在<a href="https://doc.mccomet.top/server/account.html" target="_blank" rel="noopener">文档站的财务页</a>，本页只列赞助名单。</div>
+        </details>
+      </div>
+    </div>
+  </section>
 
-            let html = "";
-            paged.forEach(d => {
-                let amountClass = "";
-                let levelIcon = "";
-                if (d.amount >= 100) { levelIcon = '<i class="fas fa-gem" style="color:#5EEBD2;"></i> '; }
-                else if (d.amount >= 50) { levelIcon = '<i class="fas fa-crown" style="color:#d4af37;"></i> '; }
-                else { levelIcon = '<i class="fas fa-medal" style="color:#dadada;"></i> '; }
+  <section class="band band--inset band--dark cta" aria-labelledby="donate-cta">
+    <div class="container">
+      <div>
+        <h2 class="t-h2" id="donate-cta">想看账本？</h2>
+        <p>每一笔收支都在文档站的财务页里，不用在这里猜。</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn--light" href="https://doc.mccomet.top/server/account.html" target="_blank" rel="noopener">打开财务页</a>
+        <a class="btn btn--light" href="index.html">回首页</a>
+      </div>
+    </div>
+  </section>
 
-                html += `
-                    <div class="donor-item">
-                        <div class="donor-header">
-                            <span class="donor-name">${levelIcon} ${escapeHtml(d.name)}</span>
-                            <span class="donor-amount">¥${d.amount}</span>
-                        </div>
-                        ${d.message ? `<div class="donor-message">“${escapeHtml(d.message)}”</div>` : ""}
-                        <div class="donor-date"><i class="far fa-calendar-alt"></i> ${formatDate(d.date)}</div>
-                    </div>
-                `;
-            });
-            // 是否还有更多
-            const hasMore = (start + pageSize) < filtered.length;
-            const loadMoreBtn = document.getElementById("loadMoreBtn");
-            if (loadMoreBtn) {
-                loadMoreBtn.style.display = hasMore ? "flex" : "none";
-            }
-            container.innerHTML = html;
-        }
+</main>
 
-        // 简单防XSS
-        function escapeHtml(str) {
-            if (!str) return "";
-            return str.replace(/[&<>]/g, function(m) {
-                if (m === '&') return '&amp;';
-                if (m === '<') return '&lt;';
-                if (m === '>') return '&gt;';
-                return m;
-            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
-                return c;
-            });
-        }
+<script src="assets/js/donate.js?v=mx60gyb1" defer></script>
 
-        // 重置分页并刷新
-        function refresh() {
-            currentPage = 1;
-            updateStats();
-            renderList();
-        }
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="陆上彗星 首页">
+          <img class="brand-mark" src="assets/img/logo.png?v=mx60gyb1" alt="" width="26" height="26" decoding="async">
+          <!-- 品牌字标（COMET），颜色见 tokens.css 的 --wm-* 变量；改图请改这个文件 -->
+<svg class="brand-word" viewBox="0 0 1024 251" aria-hidden="true" focusable="false"><defs><linearGradient id="wm-grad-footer" gradientUnits="userSpaceOnUse" x1="884.3" y1="106.5" x2="941" y2="95.1"><stop offset="0" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top)"/><stop offset=".5" stop-color="var(--wm-top-3)"/><stop offset="1" stop-color="var(--wm-top-3)"/></linearGradient></defs><path fill="var(--wm-shadow)" d="M100.5 41.1h101.2l4.1-22.1 9.5 27.9-3.9 21.8h-26.1l-.3-.9h-46.1l.4.9h-26.1l-25 108.1h-20.4zm174.4 41.7l5.9-41.7h50.6l-3.1 27.6h-40.1l-5.5 41zm237.3 1.4h-1.1l.6-43.1.7 27.6zm-1.8 45.1h53.1l-.8 26.2h-51.5zm51.1-60.6l.8-27.6.6 43.1h-1.2zm50.9 42.4h-49.2l-.3-26.9h51.8l6 142.4.9.1-2.6 24.2h-.9v.1h-.1zm80.2 20.6l.2-.8-1.6-19.3-.2.9-3.5-43.8-.1-.4.1-.3-.3-3.8 3.7-23.2 1 .1 3.8 44.5-.1.8 1.8 18.7 10.4 121.5-.5 2.4 1 .2-4.9 21.7h-.9v.1h-.1zm60-2.4h53l-8.1 26.2h-42zm-10.1-88.2h101.2l-8.8 27.6h-89.2zm-131.4-41.1l1.8 41.1h-3.3l-.6-13zm300.5 68.7v-.1h-.2l-.7-.3 12.1-27.2 39.6 185.5-13.6 24.4zm98.3 0h-29.8l-6.7-27.6h50.6zm-59.9 182.2h-1l-.1.1h-.1l12.3-22 .8.4zm-494.1.1v-.1h-1l-2.6-24.2 1-.1 6-142.4h51.8l-.4 26.9h-49.1zm-84.3 0h-.1v-.1h-1l-4.8-21.7.9-.2-.5-2.4 17.8-207.6.1.9 1.6-17.7 4 26.3-1.5 17.6.2.8zm-204-21.6l.9-.4 10.6 22h-.1v-.1h-1zm-.2-2.8l9.2-49.8 11.2 25.3-8.7 48.9z"/><path fill="var(--wm-gray)" d="M125.8 41.1h50.6l10.5 27.6h-49.2zm79.8-20.8l3.8-20.3 9.2 28.1-3.5 20.1zm69.1 63.9l3.1-21.8 7.6 27.2-2.9 21.5zm109.1-63.9l1.7-20.3 4.3 28.1-1.6 20.1zm79-20.3l2.1 28.1-.5 13h-3.3zm147.6 41.1h-.8l-.6-13 2.1-28.1.9 20.3zm73.7-13l4.3-28.1 3.5 41.1-4.4 27.6zm8.6 105l-1.8-22 4.7-26.9 1.9 22.3zm117.6-64.4h-49.1l6.6-27.6h50.6zm101.3 0h-49.1l-7.2-40.6 9.3-28.1 7.6 41.1h50.6zm73.7 0h-5.2l-6.7-27.6h25.3z"/><path fill="var(--wm-face)" d="M67.8 176.8h108.8l-9.2 49.8h-167.4l13.4-49.8v-.1l36.5-135.6.1-.1 11-41h148.4l-7.7 41.1h-101.2zm298.3 49.8h-167.3l8.4-49.8v-.1l23-135.6v-.1l7-41h148.3zm-34.7-185.5h-50.6l-6.1 43.1.7 2.3-12.7 89.3h10.9v.4l-.1.5h.1v.1h42.4zm81.9-41.1h49.5l-1.7 41.1h3.3 47.3v.2l-.6 42.9h-51.8l-6 142.4v1h-55.5l-.2-.9h-.1v-.1zm284.2 106.5l-1.9-22.3-3.7-43.2-3.5-41h148.4l6.9 41.1h-101.2l4.9 43.1h.1 51.7l6.4 45.1h-53l5.3 47.5h108.8l8.5 49.8h-167.4zm-21.1 120.1v.1h-.1l-.1.9h-55.5v-1l-6-142.4h-51.8l.6 45.1h-53.1l.7-45.1h51.8l-.6-43.1h50.6l-1.8-41.1h49.5zm246.4-185.5h-50.6l-7.6-41.1h148.3l11.1 41.1h-50.6l44.7 185.5h-55.7z"/><path fill="var(--wm-face-3)" d="M1.7 229h166.8l10.6 22h-162zm207.8 22l-9.7-22h166.8l5 22zm188-24.4h55.8l2.6 24.4h-54zm223.2 0h55.7l-4.4 24.4h-54zm253.5 2.4l-9.8 22h-162l4.9-22zm128.6 22h-54l12.3-22h55.6z"/><path fill="var(--wm-face-2)" d="M0 226.6h167.4l1.5 3.1h-166.7zm198.8 0h167.3l.7 3.1h-166.7zm198.7 0h55.8l.3 3.1h-55.5zm223.2 0h55.7l-.5 3.1h-55.6zm253.1 3.1h-166.7l.7-3.1h167.4zm88.6-3.1h55.7l-1.9 3.1h-55.6z"/><path fill="var(--wm-top-2)" d="M65.6 0h143.8l-3.8 20.3h-25l-4.2 20.8h-50.6l4.8-20.8h-25l-5.1 20.8h-45.8zm209.1 84.2h-25.9l3.4-21.8h25.6zm109.1-63.9h-25l-.2 1.3-1.9 19.5h-19l-.1 1.3h-6.3l2.5-22.1h-50.1l-2.9 20.8h-25.3l3.2-20.8h-20.3l3.4-20.3h143.7zm77.3 20.8h-25.3l1.1-20.8h-20.3l1.4-20.3h44.8zm24.7 21.3h-25.6l.9-21.3h25.3zm151.2-42.1h-20.3l-.9-20.3h44.8l2.9 41.1h-25.3zm4.8 86.2h26.2l1.6 22.8h-26.5zm81.9 0h-21.2l-2-22.3h21zm41.5-86.2h-25l2.3 20.8h-45.8l-3.6-41.1h143.7l3.4 20.3h-25l3.2 20.8h-50.6zm178.2 0h-25l4.4 20.8h-45.9l-7.7-41.1h143.7l5.5 20.3h-25l5.3 20.8h-25.3l5.1 21.3h-25.6zm14.5 63.9h25.9l5.4 22.3h-26.2z"/><path fill="url(#wm-grad-footer)" d="M864.6 0h6.2l7.7 41.1h-6.3zm58.2 41.1h6.3l40.2 185.5h-6.9z"/><path fill="var(--wm-top-3)" d="M50.3 39.8h6.3l-49.6 186.8h-7zm183.6-20.8h6.3l-34.5 207.6h-6.9zm97.5 22.1h6.3l-14.9 135.7h-6.8zm80.6-22.1h6.3l-13.8 207.6h-7zm99.1 65.2h6.4l-.4 45.1h-6.7zm51.2-43.1h6.3l.7 43.1h-6.4zm49.6-22.1h6.3l1 22.1h-6.3zm2.8 65.2h6.5l6.4 142.4h-6.9zm82.7 20.9h6.6l10.8 121.5h-7zm-5.6-65.3h6.3l4.1 45.8h-6.5z"/><path fill="var(--wm-top)" d="M61 0h6.2l-10.9 41.1h-6.4zm176.2 0h6.2l-3.4 20.3h-6.3zm176.1 0h6.2l-1.3 20.3h-6.3zm197.8 0h6.2l1 20.3h-6.3zm77.3 0h6.2l3.7 41.1h-6.4zm7.2 84.2h6.5l2 22.3h-6.6z"/></svg>
 
-        // 加载更多
-        function loadMore() {
-            currentPage++;
-            renderList();
-        }
+        </a>
+        <p>四年，四张地图，人走了一批又回来一批。<br>
+          服务器还开着。Java 与基岩同服，四周目公测中。</p>
+      </div>
 
-        // 赞助列表绑定事件
-        function bindEvents() {
-            const sortAmountBtn = document.getElementById("sortByAmount");
-            const sortDateBtn = document.getElementById("sortByDate");
-            const searchInput = document.getElementById("searchInput");
-            const loadMoreBtn = document.getElementById("loadMoreBtn");
+      <nav aria-labelledby="f-site">
+        <h4 id="f-site">站点</h4>
+        <ul>
+          <li><a href="404.html">时间线</a></li>
+          <li><a href="https://klpbbs.com/thread-117741-1-1.html" target="_blank" rel="noopener">苦力怕论坛宣传帖 ↗</a></li>
+          <li><a href="https://www.minebbs.com/threads/comet.24000/" target="_blank" rel="noopener">MineBBS 宣传帖 ↗</a></li>
+          <li><a href="https://www.bilibili.com/opus/1171471653064933381" target="_blank" rel="noopener">B 站宣传帖 ↗</a></li>
+          <li><a href="https://server.feather.qzz.io" target="_blank" rel="noopener">Java 私服官网 ↗</a></li>
+        </ul>
+      </nav>
 
-            if (sortAmountBtn) {
-                sortAmountBtn.addEventListener("click", () => {
-                    currentSort = "amount";
-                    sortAmountBtn.classList.add("active");
-                    sortDateBtn.classList.remove("active");
-                    refresh();
-                });
-            }
-            if (sortDateBtn) {
-                sortDateBtn.addEventListener("click", () => {
-                    currentSort = "date";
-                    sortDateBtn.classList.add("active");
-                    sortAmountBtn.classList.remove("active");
-                    refresh();
-                });
-            }
-            if (searchInput) {
-                searchInput.addEventListener("input", (e) => {
-                    currentSearch = e.target.value;
-                    refresh();
-                });
-            }
-            if (loadMoreBtn) {
-                loadMoreBtn.addEventListener("click", loadMore);
-            }
-        }
+      <nav aria-labelledby="f-community">
+        <h4 id="f-community">社区</h4>
+        <ul>
+          <li><a href="https://doc.mccomet.top" target="_blank" rel="noopener">文档站 ↗</a></li>
+          <li><a href="https://qm.qq.com/q/HsHwbr6YE2" target="_blank" rel="noopener">主群 674767893 ↗</a></li>
+          <li><a href="https://qm.qq.com/q/Htg4Q6XXUW" target="_blank" rel="noopener">Java 私服 785391389 ↗</a></li>
+          <li><span class="footer-plain">createtop@yeah.net</span></li>
+        </ul>
+      </nav>
 
-        (function() {
-            // 加载器隐藏
-            setTimeout(function() {
-                var loader = document.getElementById('siteLoader');
-                if (loader) loader.classList.add('loaded');
-            }, 500);
+      <nav aria-labelledby="f-about">
+        <h4 id="f-about">说明</h4>
+        <ul>
+          <li><a href="team.html">管理团队</a></li>
+          <li><a href="donate.html">赞助说明</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+        </ul>
+      </nav>
+    </div>
 
-            // 移动端菜单
-            var mobileToggle = document.getElementById('mobileToggle');
-            var navLinks = document.getElementById('navLinks');
-            if (mobileToggle && navLinks) {
-                mobileToggle.addEventListener('click', function() {
-                    this.classList.toggle('active');
-                    navLinks.classList.toggle('active');
-                });
-            }
+    <div class="footer-bottom">
+      <div class="footer-meta">
+        <span class="footer-clock">服务器已成立 <span class="footer-clock-time" data-uptime>—</span></span>
+        <span>© 2026 陆上彗星，由玩家维护</span>
+      </div>
+      <span>本站与 Mojang Studios 无关联</span>
+    </div>
+  </div>
+</footer>
 
-            // 导航点击：外部链接正常跳转，内部锚点平滑滚动并关闭菜单
-            function initNavLinks() {
-                document.querySelectorAll('.nav-links a').forEach(link => {
-                    link.addEventListener('click', function(e) {
-                        var href = this.getAttribute('href');
-                        var isInternal = href && href.startsWith('#');
-                        // 先关闭移动菜单
-                        if (mobileToggle && navLinks) {
-                            mobileToggle.classList.remove('active');
-                            navLinks.classList.remove('active');
-                        }
-                        if (isInternal) {
-                            e.preventDefault();
-                            var targetId = href;
-                            var targetEl = document.querySelector(targetId);
-                            if (targetEl) {
-                                var headerHeight = document.querySelector('header').offsetHeight;
-                                var targetPos = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight;
-                                window.scrollTo({ top: targetPos, behavior: 'smooth' });
-                                history.pushState(null, null, targetId);
-                                updateActiveNavItem(targetId);
-                            }
-                        }
-                        // 外部链接不做任何阻止
-                    });
-                });
-            }
+<div class="toast" role="status" aria-live="polite" data-toast></div>
 
-            function updateActiveNavItem(forcedTarget) {
-                var current = forcedTarget || window.location.hash;
-                if (!current) current = '#donate';
-                document.querySelectorAll('.nav-links a').forEach(link => {
-                    var href = link.getAttribute('href');
-                    if (href && href.startsWith('#')) {
-                        link.classList.toggle('active', href === current);
-                    } else {
-                        link.classList.remove('active');
-                    }
-                });
-            }
-
-            // 复制联系方式
-            function initCopyContact() {
-                document.querySelectorAll('.copy-contact').forEach(item => {
-                    item.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        
-                        const contactInfo = this.getAttribute('data-copy');
-                        
-                        const tempInput = document.createElement('input');
-                        tempInput.value = contactInfo;
-                        tempInput.style.position = 'absolute';
-                        tempInput.style.left = '-9999px';
-                        document.body.appendChild(tempInput);
-                        
-                        tempInput.select();
-                        document.execCommand('copy');
-                        
-                        document.body.removeChild(tempInput);
-                        
-                        showNotification(`已复制: ${contactInfo}`, 'success');
-                        
-                        this.classList.add('copied');
-                        setTimeout(() => {
-                            this.classList.remove('copied');
-                        }, 700);
-                    });
-                });
-            }
-
-            // 通知
-            function showNotification(message, type = 'info') {
-                // 将消息中的 URL 转换为可点击链接
-                function linkify(text) {
-                    const urlRegex = /(https?:\/\/[^\s]+)/g;
-                    return text.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener" style="color: #0C6EA9; text-decoration: underline;">$1</a>');
-                }
-                
-                const notification = document.createElement('div');
-                notification.className = `notification notification-${type}`;
-                notification.innerHTML = `
-                    <div class="notification-icon">
-                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
-                    </div>
-                    <div class="notification-message">${linkify(message)}</div>
-                `;
-                
-                const container = document.getElementById('notificationContainer');
-                container.appendChild(notification);
-                
-                setTimeout(() => {
-                    notification.classList.add('show');
-                }, 10);
-                
-                setTimeout(() => {
-                    notification.classList.remove('show');
-                    setTimeout(() => {
-                        container.removeChild(notification);
-                    }, 300);
-                }, 5000);
-            }
-
-            // 返回顶部按钮
-            function initBackToTop() {
-                var btn = document.getElementById('backToTop');
-                if (!btn) return;
-                
-                window.addEventListener('scroll', function() {
-                    btn.classList.toggle('active', window.scrollY > 500);
-                });
-                btn.addEventListener('click', function() {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-                    this.classList.add('animate__animated', 'animate__fadeOutUp');
-                    setTimeout(() => {
-                        this.classList.remove('animate__animated', 'animate__fadeOutUp');
-                    }, 1000);
-                });
-            }
-
-            // 飘落方块装饰（简单版，避免报错）
-            function initFallingBlocks() {
-                var container = document.getElementById('fallingBlocks');
-                if (!container) return;
-                var colors = ['var(--primary)', 'var(--accent)', 'var(--info)', 'var(--stone)', 'var(--redstone)', 'var(--diamond)'];
-                var count = window.innerWidth < 768 ? 8 : 15;
-                for (var i = 0; i < count; i++) {
-                    var block = document.createElement('div');
-                    block.className = 'falling-block';
-                    var size = Math.random() * 15 + 10;
-                    block.style.width = size + 'px';
-                    block.style.height = size + 'px';
-                    block.style.left = Math.random() * 100 + '%';
-                    block.style.animationDuration = Math.random() * 20 + 10 + 's';
-                    block.style.animationDelay = Math.random() * 15 + 's';
-                    block.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                    container.appendChild(block);
-                }
-            }
-
-            // 服务器成立正计时
-            function updateServerUptime() {
-                // 需要配置的部分：设置服务器成立日期和时间
-                const serverStartDate = new Date('2023-02-01T00:00:00'); // 格式：YYYY-MM-DDTHH:MM:SS，按需修改
-
-                const now = new Date();
-                const diffMs = now - serverStartDate; // 相差毫秒数
-
-                if (diffMs < 0) {
-                    document.getElementById('serverUptime').innerText = '服务器即将上线，敬请期待！';
-                    return;
-                }
-
-                const totalSeconds = Math.floor(diffMs / 1000);
-                const days = Math.floor(totalSeconds / 86400);
-                const hours = Math.floor((totalSeconds % 86400) / 3600);
-                const minutes = Math.floor((totalSeconds % 3600) / 60);
-                const seconds = totalSeconds % 60;
-
-                document.getElementById('serverUptime').innerHTML = 
-                    `陆上彗星服务器已成立 <strong>${days}天${hours}小时${minutes}分${seconds}秒</strong>`;
-            }
-
-            // 立即执行一次
-            updateServerUptime();
-
-            // 每秒更新一次
-            setInterval(updateServerUptime, 1000);
-
-            function initDonors() {
-                fetch('./data/donors.json')
-                .then(res => res.json())
-                .then(data => {
-                    allDonors = data;
-                    bindEvents();    // 数据加载完成后再绑定事件
-                    refresh();       // 数据加载完成后再渲染
-                })
-                .catch(err => {
-                    console.error('加载赞助数据失败:', err);
-                    // 即使加载失败也要保证界面不报错
-                    allDonors = [];
-                    bindEvents();
-                    refresh();
-                });
-            }
-            
-            // 顶栏动态变化
-            function initNavigation() {
-            window.addEventListener('scroll', function() {
-                const header = document.querySelector('header');
-                const scrollPosition = window.scrollY;
-                
-                header.classList.toggle('scrolled', scrollPosition > 10);
-            })}
-
-            // 页面启动
-            window.addEventListener('DOMContentLoaded', function() {
-                initNavLinks();
-                initCopyContact();
-                initBackToTop();
-                initFallingBlocks();
-                initNavigation();
-                initDonors();
-                updateActiveNavItem('#donate');
-                
-                // 如果页面滚动导致菜单残留，强制重置
-                window.addEventListener('scroll', function() {
-                    var mobileToggleElem = document.getElementById('mobileToggle');
-                    var navLinksElem = document.getElementById('navLinks');
-                    if (mobileToggleElem && navLinksElem && navLinksElem.classList.contains('active')) {
-                        mobileToggleElem.classList.remove('active');
-                        navLinksElem.classList.remove('active');
-                    }
-                });
-            });
-        })();
-    </script>
+<script src="assets/js/app.js?v=mx60gyb1" defer></script>
 </body>
 </html>
