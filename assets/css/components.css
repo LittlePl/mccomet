@@ -968,6 +968,29 @@ html[data-theme-pref="dark"] .theme-ico-dark {
   margin-top: 14px;
 }
 
+/* 加群步骤：把群内价值压缩成一眼能扫到的标签 */
+.step-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: 34ch;
+}
+
+.step-perks span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 /* 三步各自带一个动作按钮 */
 .step-action {
   margin-top: 20px;

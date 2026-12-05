@@ -915,6 +915,18 @@ html.tl-viewer-open body {
   transition: none;
 }
 
+/* 1 倍下左右横划翻页：跟手时同样不要补间，翻页那一下才补 */
+.tl-viewer-stage img.is-swiping {
+  transition: none;
+  cursor: grabbing;
+}
+
+/* 翻页动画的两段（推出去、拉回来）共用一条短过渡：
+   比默认的 0.22s 再快一点，手指已经给了方向，拖泥带水反而慢 */
+.tl-viewer-stage img.is-sliding {
+  transition: transform 0.19s var(--ease);
+}
+
 /* ---------- 缩放工具条 ---------- */
 
 .tl-viewer-zoom {
@@ -986,6 +998,132 @@ html.tl-viewer-open body {
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 图片出处（左上） ---------- */
+
+/* 「第 8 章 · 走向正轨　2022年5月29日」。压在图上，所以自带一层深底；
+   只做提示，pointer-events: none，别挡住拖拽和点击。 */
+.tl-viewer-source {
+  position: absolute;
+  top: clamp(0.75rem, 3vw, 1.5rem);
+  left: clamp(0.75rem, 3vw, 1.5rem);
+  display: flex;
+  align-items: baseline;
+  max-width: calc(100% - 7rem); /* 右上角是关闭键，给它让位 */
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(12, 14, 26, 0.6);
+  color: rgba(255, 255, 255, 0.74);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.tl-viewer-source[hidden] {
+  display: none;
+}
+
+/* 哪一段没有就不占位，中间那个「·」也跟着收掉 */
+.tl-viewer-source-chapter:empty {
+  display: none;
+}
+
+.tl-viewer-source-date:empty {
+  display: none;
+}
+
+.tl-viewer-source-chapter + .tl-viewer-source-date::before {
+  content: "·";
+  margin: 0 8px;
+  opacity: 0.55;
+}
+
+.tl-viewer-source-chapter:empty + .tl-viewer-source-date::before {
+  content: none;
+  margin: 0;
+}
+
+/* ---------- 大事件图框的组内导航（底部，压在计数上面） ---------- */
+
+/* 只有「这张图出自大事件图框、且那一叠不止一张」时才出现。
+   和页面上的 .tl-dots 同一套样子，位置上让开底下的全页计数和右下角工具条。 */
+.tl-viewer-dots {
+  position: absolute;
+  left: 50%;
+  bottom: calc(clamp(0.75rem, 3vw, 1.5rem) + 34px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 2rem);
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(12, 14, 26, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.tl-viewer-dots[hidden] {
+  display: none;
+}
+
+.tl-viewer-dot {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+/* 6px 的圆点手指点不住：上下各撑 8px、左右各撑 2px（左右不能更多，
+   否则相邻两颗的命中区会叠在一起），视觉大小不变 */
+.tl-viewer-dot::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -8px;
+  bottom: -8px;
+}
+
+.tl-viewer-dot.is-on {
+  background: #fff;
+  transform: scale(1.35);
+}
+
+.tl-viewer-dot:hover {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.tl-viewer-dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* 图多了缩一档，别让一条点横穿整个窗口 */
+.tl-viewer-dots.is-many {
+  gap: 4px;
+}
+
+.tl-viewer-dots.is-many .tl-viewer-dot {
+  width: 4px;
+  height: 4px;
+}
+
+.tl-viewer-dot-count {
+  margin-left: 2px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .tl-viewer-close,
@@ -1071,6 +1209,18 @@ html.tl-viewer-open body {
   .tl-viewer-count {
     left: clamp(0.75rem, 3vw, 1.5rem);
     transform: none;
+  }
+
+  /* 计数挪走之后，组内导航要再往上让一档，否则压到右下角的缩放条 */
+  .tl-viewer-dots {
+    bottom: calc(clamp(0.75rem, 3vw, 1.5rem) + 50px);
+    padding: 4px 9px;
+  }
+
+  .tl-viewer-source {
+    max-width: calc(100% - 6rem);
+    padding: 4px 10px;
+    font-size: 11px;
   }
 }
 

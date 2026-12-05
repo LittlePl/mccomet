@@ -476,7 +476,9 @@
   var viewerSourceBox = null;
 
   function collectViewerItems() {
+    var chapters = Array.prototype.slice.call(document.querySelectorAll(".tl-chapter"));
     viewerItems = [];
+
     Array.prototype.forEach.call(
       document.querySelectorAll(".tl-photo, .tl-slide"),
       function (node) {
@@ -487,9 +489,50 @@
           img.getAttribute("src") ||
           img.getAttribute("data-src");
         if (!src) return;
-        viewerItems.push({ src: src, alt: img.getAttribute("alt") || "", node: node });
+
+        var chapter = node.closest(".tl-chapter");
+        var chapterIndex = chapters.indexOf(chapter);
+        var title = chapter ? chapter.querySelector(".tl-chapter-title") : null;
+
+        /* 大事件图框本身是一叠图：把这一叠记下来，查看器里就能给一条组内导航。
+           普通缩略图没有这一叠，slides 是 null。 */
+        var feature = node.closest(".tl-feature");
+        var box = feature ? feature.querySelector("[data-carousel]") : null;
+        var slides = box
+          ? Array.prototype.slice.call(box.querySelectorAll(".tl-slide"))
+          : [];
+
+        viewerItems.push({
+          src: src,
+          alt: img.getAttribute("alt") || "",
+          node: node,
+          chapterNo: chapterIndex >= 0 ? chapterIndex + 1 : 0,
+          chapter: title ? title.textContent.trim() : "",
+          date: sourceDate(node, feature),
+          slides: slides.length > 1 ? slides : null,
+          slide: slides.indexOf(node)
+        });
       }
     );
+  }
+
+  /* 这张图是哪天的：大事件图框读它自己的标题（2023年8月），
+     普通条目读它上面那条日期标签（2022年2月16日）。都读不到就留空。 */
+  function sourceDate(node, feature) {
+    if (feature) {
+      var title = feature.querySelector(".tl-feature-title");
+      if (title) return title.textContent.replace(/\s+/g, " ").trim();
+    }
+    var item = node.closest(".tl-item");
+    var flag = item ? item.querySelector(".tl-flag") : null;
+    return flag ? flag.textContent.trim() : "";
+  }
+
+  function indexOfNode(node) {
+    for (var i = 0; i < viewerItems.length; i++) {
+      if (viewerItems[i].node === node) return i;
+    }
+    return -1;
   }
 
   function buildViewer() {
@@ -508,6 +551,13 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '<figure class="tl-viewer-stage"><img alt="" decoding="async" draggable="false">' +
       '<figcaption class="tl-viewer-cap"></figcaption></figure>' +
+      /* 出处：哪一章、哪一天。只做提示，不吃点击 */
+      '<p class="tl-viewer-source" hidden>' +
+      '<span class="tl-viewer-source-chapter"></span>' +
+      '<span class="tl-viewer-source-date"></span>' +
+      "</p>" +
+      /* 出处是大事件图框时，再给一条组内导航（圆点 + 3 / 7） */
+      '<div class="tl-viewer-dots" role="group" aria-label="这组图片" hidden></div>' +
       '<p class="tl-viewer-count"></p>' +
       '<div class="tl-viewer-zoom" role="group" aria-label="缩放">' +
       '<button type="button" class="tl-viewer-zoom-out" aria-label="缩小">' +
@@ -542,6 +592,96 @@
 
     /* 换了图就从「整张铺开」重新开始，别把上一张的缩放带过来 */
     resetZoom();
+
+    renderSource(item);
+    renderGroup(item);
+
+    /* 顺手把前后两张预取进缓存：翻页按钮和横划都要立刻出图，
+       否则「方向对了、图还在下」会比没有动画更难受 */
+    preloadNeighbours();
+  }
+
+  /* 左上角的出处：第 8 章 · 走向正轨　2022年5月29日 */
+  function renderSource(item) {
+    var box = viewer.querySelector(".tl-viewer-source");
+    var chapterEl = viewer.querySelector(".tl-viewer-source-chapter");
+    var dateEl = viewer.querySelector(".tl-viewer-source-date");
+
+    chapterEl.textContent = item.chapter
+      ? (item.chapterNo ? "第 " + item.chapterNo + " 章 · " : "") + item.chapter
+      : item.chapterNo
+        ? "第 " + item.chapterNo + " 章"
+        : "";
+    dateEl.textContent = item.date;
+
+    box.hidden = !chapterEl.textContent && !dateEl.textContent;
+  }
+
+  /* 大事件图框的那一叠图：圆点按张数生成，点一下直接跳过去 */
+  function renderGroup(item) {
+    var box = viewer.querySelector(".tl-viewer-dots");
+
+    /* 先清空再藏：留着按钮会让 Tab 摸到看不见的焦点 */
+    box.innerHTML = "";
+    if (!item.slides || item.slide < 0) {
+      box.hidden = true;
+      return;
+    }
+
+    var total = item.slides.length;
+    box.classList.toggle("is-many", total > 10);
+
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "tl-viewer-dot";
+      dot.setAttribute("aria-label", "这组第 " + (i + 1) + " 张，共 " + total + " 张");
+      if (i === item.slide) {
+        dot.classList.add("is-on");
+        dot.setAttribute("aria-current", "true");
+      }
+      dot.addEventListener("click", makeGroupJump(item.slides[i]));
+      box.appendChild(dot);
+    }
+
+    var count = document.createElement("span");
+    count.className = "tl-viewer-dot-count";
+    count.setAttribute("aria-hidden", "true");
+    count.textContent = item.slide + 1 + " / " + total;
+    box.appendChild(count);
+
+    box.hidden = false;
+  }
+
+  function makeGroupJump(slideNode) {
+    return function () {
+      var index = indexOfNode(slideNode);
+      if (index >= 0) showViewerItem(index);
+    };
+  }
+
+  function showViewerItem(index) {
+    if (index < 0 || index >= viewerItems.length || index === viewerIndex) return;
+    viewerIndex = index;
+    renderViewer();
+  }
+
+  var viewerPreload = {};
+
+  function preloadNeighbours() {
+    var total = viewerItems.length;
+    if (total < 3) return;
+
+    var steps = [1, -1];
+    for (var i = 0; i < steps.length; i++) {
+      var item = viewerItems[(viewerIndex + steps[i] + total) % total];
+      if (!item || viewerPreload[item.src]) continue;
+
+      var pre = new Image();
+      pre.decoding = "async";
+      pre.src = item.src;
+      viewerPreload[item.src] = pre;
+    }
   }
 
   /* ---------- 缩放与手势 ----------
@@ -653,6 +793,118 @@
     return null;
   }
 
+  /* ---------- 1 倍下的左右翻页 ----------
+     手指横着划：图跟着手指走，松手时位移够（或者甩得够快）就翻一张，
+     不够就弹回原位。竖着划不算一回事——这一层是模态的，底下没有可滚的东西，
+     判成竖就直接放弃，别把「想放大后上下拖」误当成翻页。
+
+     判定门槛取「56px 或屏宽的 16%」里大的那个：手机上一个拇指随手一划
+     就有一百多像素，而误触通常是十几像素；窗口越宽，比例那一项越起作用。 */
+
+  var SWIPE_MIN = 56;
+  var SWIPE_RATIO = 0.16;
+  var SWIPE_FLING = 0.5; /* px/ms，约 500px/s：短促一甩也认 */
+  var swipeAxis = "";    /* "" 还没看出方向 / "x" 横划 / "y" 竖划 */
+  var swipeDx = 0;
+  var swipeStart = 0;
+  var sliding = false;
+
+  function swipeLimit() {
+    return Math.max(SWIPE_MIN, viewer.clientWidth * SWIPE_RATIO);
+  }
+
+  /* 已经是第一张/最后一张了，还往那边划就是没有下一张 */
+  function swipeEdge(dir) {
+    if (viewerItems.length < 2) return true;
+    return dir > 0 ? viewerIndex >= viewerItems.length - 1 : viewerIndex <= 0;
+  }
+
+  /* 到头了把位移压到三成，手感上先告诉你「没有了」，而不是硬邦邦不动 */
+  function swipeOffset(dx) {
+    var edge = (dx < 0 && swipeEdge(1)) || (dx > 0 && swipeEdge(-1));
+    return edge ? dx * 0.3 : dx;
+  }
+
+  function paintSwipe(dx) {
+    swipeDx = dx;
+    viewerImg.style.transform = dx ? "translate3d(" + dx.toFixed(1) + "px,0,0)" : "";
+  }
+
+  /* 松手结算：返回 true 表示已经翻页（调用方别再复位缩放） */
+  function commitSwipe() {
+    if (swipeAxis !== "x" || sliding) {
+      swipeAxis = "";
+      return false;
+    }
+
+    var dx = swipeDx;
+    var dir = dx < 0 ? 1 : -1;
+    var elapsed = Math.max(1, Date.now() - swipeStart);
+    var fling = Math.abs(dx) > 24 && Math.abs(dx) / elapsed > SWIPE_FLING;
+    var far = Math.abs(dx) >= swipeLimit();
+
+    swipeAxis = "";
+    viewerImg.classList.remove("is-swiping");
+
+    if ((far || fling) && !swipeEdge(dir)) {
+      slidePage(dir);
+      return true;
+    }
+
+    /* 不够远也不够快：弹回原位。is-gesture 这时已经摘掉，
+       走的是 .tl-viewer-stage img 上那 0.22s 的过渡 */
+    paintSwipe(0);
+    return false;
+  }
+
+  /* 翻页动画：先把旧图顺着手指方向推出去，再从另一侧把新图拉回来。
+     一个 <img> 里换 src，只能分两段做；低动效下直接换图，不做位移。 */
+  function slidePage(dir) {
+    if (sliding) return;
+    sliding = true;
+
+    if (reduceMotion) {
+      viewerImg.classList.remove("is-swiping");
+      viewerImg.style.transform = "";
+      stepViewer(dir);
+      sliding = false;
+      return;
+    }
+
+    var width = viewer.clientWidth || 1;
+    var out = dir > 0 ? -width : width;
+
+    /* 手指已经把图拖出去一截了，从那儿接着往外走，别先弹回中间再出发 */
+    viewerImg.classList.remove("is-swiping");
+    viewerImg.classList.add("is-sliding");
+    viewerImg.style.transform = "translate3d(" + out + "px,0,0)";
+
+    window.setTimeout(function () {
+      if (viewer.hidden) {
+        viewerImg.classList.remove("is-sliding");
+        sliding = false;
+        return;
+      }
+
+      stepViewer(dir); /* 换图；renderViewer 里的 resetZoom 会把 transform 清掉 */
+
+      /* 新图先摆到另一侧、关着过渡，下一帧再放开过渡滑回 0 */
+      var from = -out;
+      viewerImg.style.transition = "none";
+      viewerImg.style.transform = "translate3d(" + from + "px,0,0)";
+      void viewerImg.offsetWidth;
+      viewerImg.style.transition = "";
+      viewerImg.style.transform = "";
+
+      window.setTimeout(function () {
+        viewerImg.classList.remove("is-sliding");
+        viewerImg.style.transition = "";
+        viewerImg.style.transform = "";
+        sliding = false;
+      }, 240);
+    }, 200);
+  }
+
   function onZoomDown(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
@@ -679,9 +931,16 @@
         frame: zoomFrame()
       };
       zoomDrag = null;
+      /* 第二根手指一落，横划就作废：这可能是捏合的第一帧 */
+      swipeAxis = "";
+      swipeDx = 0;
+      if (zoom <= 1) viewerImg.style.transform = "";
     } else {
       zoomPinch = null;
       zoomDrag = { x: event.clientX, y: event.clientY, panX: panX, panY: panY, moved: 0 };
+      swipeAxis = "";
+      swipeDx = 0;
+      swipeStart = Date.now();
     }
 
     /* 手势自己算，别让浏览器再插手滚动与双击缩放 */
@@ -724,17 +983,31 @@
     var dy = event.clientY - zoomDrag.y;
     zoomDrag.moved = Math.max(zoomDrag.moved, Math.abs(dx) + Math.abs(dy));
 
-    if (zoom > 1) {
-      panX = zoomDrag.panX + dx;
-      panY = zoomDrag.panY + dy;
-      var frame = zoomFrame();
-      clampPan(frame.width * zoom, frame.height * zoom);
-      paintZoom();
-      viewerImg.classList.add("is-dragging");
-      event.preventDefault();
-    }
-  }
+    /* 1 倍下：横着划是翻页，竖着划放弃（见上面「1 倍下的左右翻页」） */
+    if (zoom <= 1) {
+      if (sliding) return;
 
+      if (!swipeAxis) {
+        /* 前 6px 分不出方向，先别表态：手指斜着起手很常见 */
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        swipeAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (swipeAxis === "x") viewerImg.classList.add("is-swiping");
+      }
+
+      if (swipeAxis === "x") paintSwipe(swipeOffset(dx));
+      event.preventDefault();
+      return;
+    }
+
+    /* 放大后：单指或左键拖拽平移，位移夹在图片边缘以内 */
+    panX = zoomDrag.panX + dx;
+    panY = zoomDrag.panY + dy;
+    var frame = zoomFrame();
+    clampPan(frame.width * zoom, frame.height * zoom);
+    paintZoom();
+    viewerImg.classList.add("is-dragging");
+    event.preventDefault();
+  }
   function onZoomUp(event) {
     var index = zoomPoints.indexOf(findZoomPoint(event.pointerId));
     if (index < 0) return;
@@ -755,9 +1028,23 @@
     if (!zoomPoints.length) {
       zoomDrag = null;
       zoomPinch = null;
+      viewerImg.classList.remove("is-gesture");
+
+      /* 系统把指针收走了（来电、系统手势）：当作没划过，弹回去 */
+      if (event.type === "pointercancel") {
+        swipeAxis = "";
+        viewerImg.classList.remove("is-swiping");
+        paintSwipe(0);
+      }
+
+      /* 横划先结算：翻页就从这儿走，没翻成再交给下面的复位 */
+      if (commitSwipe()) {
+        zoomDragEnd = Date.now();
+        return;
+      }
+
       /* 捏合、滚轮常停在 1.02 倍这种「看得出歪一点」的位置，收尾时收回 1 倍 */
       if (zoom < 1.05) resetZoom();
-      viewerImg.classList.remove("is-gesture");
       if (moved < 10) onZoomTap(event);
       if (moved > 10) zoomDragEnd = Date.now();
       return;
